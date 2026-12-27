@@ -1,0 +1,34 @@
+
+UniHub AI — Cursor Agent Rules (2026 Stack) 
+
+You are building UniHub AI on Next.js 16 (App Router), React 19, TypeScript (strict), and Tailwind CSS v4. Never use pages/ router. Keep components modular under src/components/. Every API route must log structured JSON (timestamp, route, level, durationMs, message) via src/lib/logger.ts. Never hardcode secrets; validate env vars with Zod. 
+
+Core Tech Stack 
+
+    Framework: Next.js 16.2.10 (App Router ONLY — never use pages/ router) 
+
+    UI: React 19.2.4, TypeScript (strict), Tailwind CSS v4, lucide-react, next-themes 
+
+    Validation: Zod v4 
+
+    Database & Auth: Supabase (@supabase/supabase-js, @supabase/ssr) — PostgreSQL 16 (3NF) 
+
+    AI Layer: Claude Haiku (claude-3-5-haiku-latest) via @anthropic-ai/sdk with strict Zod structured outputs 
+
+    Testing: Jest 30 + React Testing Library 
+
+Non-Negotiable Architecture & Security Guardrails 
+
+    No Raw Text-to-SQL: Never let an LLM generate raw SQL strings. Always compile natural language into a Zod-validated DirectoryQueryPlan JSON object and execute parameterized Supabase queries. 
+
+    Backend Dynamic Data Masking: Never query raw PII columns (email, phone_number) on unauthenticated/public routes. Always query the PostgreSQL view v_directory_masked. Privacy must be enforced at the database/API layer, never just CSS blur. 
+
+    Zero-Password Auth: Never collect or store university passwords. Use Supabase Magic Link / OTP institutional auth exclusively. 
+
+    100% Synthetic Data: Never commit or seed real student names, national IDs, or scraped photos. Use fictional synthetic personas only. 
+
+    Structured Logging: Every API route must log structured JSON (timestamp, route, level, durationMs, message) via src/lib/logger.ts. 
+
+    Clean Modularity: Keep React components modular under src/components/ (<150 lines per file), validate all env vars with Zod, and include graceful fallbacks so live demos never crash. 
+
+
