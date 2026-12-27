@@ -29,6 +29,6 @@ Non-Negotiable Architecture & Security Guardrails
 
     Structured Logging: Every API route must log structured JSON (timestamp, route, level, durationMs, message) via src/lib/logger.ts. 
 
-    Clean Modularity: Keep React components modular under src/components/ (<150 lines per file), validate all env vars with Zod, and include graceful fallbacks so live demos never crash. 
+    Clean Modularity: Keep React components modular under src/components/ (<150 lines per file), validate all env vars with Zod, and include graceful fallbacks so live demos never crash.
 
-
+    Database Access: All database access goes through src/lib/supabase/server.ts. NEVER query raw PII columns directly for unauthenticated/public routes—always query v_directory_masked. All seeded data MUST be 100% synthetic fictional personas; never include real names, real national IDs, or scraped photos. 
