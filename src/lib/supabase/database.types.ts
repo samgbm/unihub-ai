@@ -1,5 +1,7 @@
-// Mirrors supabase/migrations/001_unihub_3nf.sql in the format of
+// Mirrors supabase/migrations in the format of
 // `supabase gen types typescript`. Regenerate after every schema change.
+
+type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 type Table<Row, Optional extends keyof Row = never> = {
   Row: Row;
@@ -109,6 +111,9 @@ export type Database = {
           masked_phone: string | null;
           is_unmasked: boolean | null;
           search_text: string | null;
+          relationships: Json | null;
+          social_links: Json | null;
+          locked_media: string[] | null;
         };
         Relationships: [];
       };

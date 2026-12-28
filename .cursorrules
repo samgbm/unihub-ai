@@ -32,3 +32,5 @@ Non-Negotiable Architecture & Security Guardrails
     Clean Modularity: Keep React components modular under src/components/ (<150 lines per file), validate all env vars with Zod, and include graceful fallbacks so live demos never crash.
 
     Database Access: All database access goes through src/lib/supabase/server.ts. NEVER query raw PII columns directly for unauthenticated/public routes—always query v_directory_masked. All seeded data MUST be 100% synthetic fictional personas; never include real names, real national IDs, or scraped photos. 
+
+ UI Polish: Prioritize Apple/iOS visual polish: crisp 1px borders, generous whitespace, subtle glassmorphic surfaces (backdrop-blur-md), smooth CSS transitions (200ms), and zero layout shift. Sync all sidebar filters to URL search parameters using nuqs. Keep each UI component under 150 lines.

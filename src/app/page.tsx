@@ -1,13 +1,11 @@
-import { Hero } from "@/components/hero";
+import { Directory } from "@/components/Directory";
 import { Navbar } from "@/components/navbar";
 
 export default function Home() {
   return (
     <>
       <Navbar />
-      <main>
-        <Hero />
-      </main>
+      <Directory />
     </>
   );
 }

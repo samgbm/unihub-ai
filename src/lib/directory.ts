@@ -10,10 +10,27 @@ const param = <T extends z.ZodType>(schema: T) =>
   );
 
 export const directoryQuerySchema = z.object({
-  faculty: param(z.string().trim().toUpperCase().regex(/^[A-Z]{2,10}$/)),
+  // Comma-separated, matching the format nuqs writes to the page URL.
+  faculty: param(
+    z
+      .string()
+      .toUpperCase()
+      .transform((value) => value.split(",").map((code) => code.trim()))
+      .pipe(z.array(z.string().regex(/^[A-Z]{2,10}$/)).max(20)),
+  ),
   status: param(z.string().trim().toUpperCase().pipe(z.enum(ACADEMIC_STATUSES))),
   mentor: param(z.stringbool()),
   q: param(z.string().trim().max(100)),
+});
+
+const relationshipSchema = z.object({
+  person_id: z.string(),
+  first_name: z.string(),
+  last_name: z.string(),
+  avatar_url: z.string().nullable(),
+  faculty_code: z.string(),
+  /** What this peer is to the person whose record it sits on. */
+  kind: z.enum(["MENTOR", "MENTEE", "TEAMMATE", "CLUB_PEER"]),
 });
 
 /**
@@ -37,9 +54,16 @@ export const directoryRecordSchema = z.object({
   masked_email: z.string().regex(/^[^@]\*{3}@[^@]+$/),
   masked_phone: z.string().regex(/^\*{3}-\*{3}-.{4}$/).nullable(),
   is_unmasked: z.literal(false),
+  relationships: z.array(relationshipSchema),
+  // https only, so a stored value can never become a javascript: link.
+  social_links: z.array(
+    z.object({ platform: z.string(), url: z.url({ protocol: /^https$/ }) }),
+  ),
+  locked_media: z.array(z.enum(["PHOTO", "PORTFOLIO"])),
 });
 
 export type DirectoryRecord = z.infer<typeof directoryRecordSchema>;
+export type Relationship = z.infer<typeof relationshipSchema>;
 
 /**
  * Splits free text into accent-folded terms matching the view's search_text column.

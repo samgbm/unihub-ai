@@ -3,6 +3,7 @@ import { logger, startTimer } from "@/lib/logger";
 import { createServiceClient } from "@/lib/supabase/server";
 import {
   faculties,
+  media,
   people,
   relationships,
   relationshipTypes,
@@ -53,6 +54,7 @@ async function seed() {
     relationships.length,
     db.from("person_relationship").upsert(relationships),
   );
+  await step("person_media", media.length, db.from("person_media").upsert(media));
 }
 
 config({ path: ".env.local", quiet: true });

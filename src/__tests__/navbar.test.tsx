@@ -8,7 +8,6 @@ describe("Navbar", () => {
       ok: true,
       json: async () => ({ status: "ok" }),
     });
-    AbortSignal.timeout ??= () => new AbortController().signal;
 
     render(
       <LocaleProvider initialLocale="en">

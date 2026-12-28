@@ -1,23 +1,26 @@
 /** @jest-environment node */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { NextRequest } from "next/server";
 import { GET } from "@/app/api/directory/route";
-import { toSearchTerms } from "@/lib/directory";
+import { directoryRecordSchema, toSearchTerms } from "@/lib/directory";
 import { SupabaseConfigError } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import * as seed from "../../scripts/seed-data";
 
 jest.mock("@/lib/supabase/server", () => ({ createClient: jest.fn() }));
 
-const rawValues = seed.people.flatMap((person) => [person.email, person.phone_number]);
+const rawValues = [
+  ...seed.people.flatMap((person) => [person.email, person.phone_number]),
+  ...seed.media.map((item) => item.url),
+];
 
 function expectNoRawPii(payload: string) {
   for (const value of rawValues) expect(payload).not.toContain(value);
 }
 
-describe("001_unihub_3nf.sql in Postgres", () => {
+describe("migrations in Postgres", () => {
   let db: PGlite;
 
   beforeAll(async () => {
@@ -29,9 +32,10 @@ describe("001_unihub_3nf.sql in Postgres", () => {
       alter default privileges in schema public
         grant all on tables to anon, authenticated, service_role;
     `);
-    await db.exec(
-      readFileSync(join(process.cwd(), "supabase/migrations/001_unihub_3nf.sql"), "utf8"),
-    );
+    const migrations = join(process.cwd(), "supabase/migrations");
+    for (const file of readdirSync(migrations).sort()) {
+      await db.exec(readFileSync(join(migrations, file), "utf8"));
+    }
 
     const tables: [string, Record<string, unknown>[]][] = [
       ["faculty", seed.faculties],
@@ -41,6 +45,7 @@ describe("001_unihub_3nf.sql in Postgres", () => {
       ["student_profile", seed.studentProfiles],
       ["person_social_link", seed.socialLinks],
       ["person_relationship", seed.relationships],
+      ["person_media", seed.media],
     ];
     await db.exec("set role service_role");
     for (const [table, rows] of tables) {
@@ -62,8 +67,11 @@ describe("001_unihub_3nf.sql in Postgres", () => {
       select (select count(*)::int from person) as people,
              (select count(*)::int from student_profile) as profiles,
              (select count(*)::int from person_social_link) as links,
-             (select count(*)::int from person_relationship) as relationships`);
-    expect(rows[0]).toEqual({ people: 30, profiles: 30, links: 45, relationships: 25 });
+             (select count(*)::int from person_relationship) as relationships,
+             (select count(*)::int from person_media) as media`);
+    expect(rows[0]).toEqual({
+      people: 30, profiles: 30, links: 45, relationships: 25, media: 30,
+    });
   });
 
   it.each(["anon", "authenticated"])("gives %s masked rows only", async (role) => {
@@ -78,6 +86,30 @@ describe("001_unihub_3nf.sql in Postgres", () => {
       masked_email: "m***@uni.example",
       masked_phone: "***-***-0101",
       is_unmasked: false,
+    });
+  });
+
+  it("exposes each relationship from both sides, plus links and media types", async () => {
+    await db.exec("set role anon");
+    const { rows } = await db.query<Record<string, unknown>>(
+      "select * from v_directory_masked",
+    );
+    const records = rows.map((row) => directoryRecordSchema.parse(row));
+    const kinds = (last: string) =>
+      records
+        .find((record) => record.last_name === last)
+        ?.relationships.map((peer) => [peer.last_name, peer.kind]);
+
+    expect(records.flatMap((record) => record.relationships)).toHaveLength(50);
+    // Quintanar mentors Cárcamo.
+    expect(kinds("Quintanar")).toEqual([["Arizaga", "TEAMMATE"], ["Cárcamo", "MENTEE"]]);
+    expect(kinds("Cárcamo")).toContainEqual(["Quintanar", "MENTOR"]);
+    expect(records.find((record) => record.last_name === "Quintanar")).toMatchObject({
+      social_links: [
+        { platform: "Behance", url: "https://www.behance.net/unihub-demo-maia-quintanar" },
+        { platform: "LinkedIn", url: expect.stringContaining("https://www.linkedin.com/in/") },
+      ],
+      locked_media: ["PORTFOLIO"],
     });
   });
 
@@ -131,6 +163,9 @@ describe("GET /api/directory", () => {
     masked_email: "m***@uni.example",
     masked_phone: "***-***-0101",
     is_unmasked: false,
+    relationships: [],
+    social_links: [],
+    locked_media: ["PORTFOLIO"],
   };
 
   let logs: jest.SpyInstance[];
@@ -147,7 +182,7 @@ describe("GET /api/directory", () => {
   function mockRows(data: unknown) {
     const query: Record<string, jest.Mock> & PromiseLike<unknown> = Object.assign(
       Object.fromEntries(
-        ["select", "eq", "ilike", "order"].map((name) => [name, jest.fn(() => query)]),
+        ["select", "eq", "in", "ilike", "order"].map((name) => [name, jest.fn(() => query)]),
       ),
       {
         then: (resolve: (value: unknown) => unknown) =>
@@ -165,7 +200,7 @@ describe("GET /api/directory", () => {
   it("queries the masked view with parameterized filters", async () => {
     const { from, query } = mockRows([maskedRow]);
 
-    const response = await get("?faculty=faua&status=active&mentor=true&q=Mar%C3%ADa%20cad");
+    const response = await get("?faculty=faua,FIC&status=active&mentor=true&q=Mar%C3%ADa%20cad");
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
@@ -173,8 +208,8 @@ describe("GET /api/directory", () => {
       meta: { count: 1, masked: true, latencyMs: expect.any(Number) },
     });
     expect(from.mock.calls).toEqual([["v_directory_masked"]]);
+    expect(query.in?.mock.calls).toEqual([["faculty_code", ["FAUA", "FIC"]]]);
     expect(query.eq?.mock.calls).toEqual([
-      ["faculty_code", "FAUA"],
       ["academic_status", "ACTIVE"],
       ["open_to_mentor", true],
     ]);
@@ -207,7 +242,7 @@ describe("GET /api/directory", () => {
   });
 
   it("rejects invalid parameters without touching the database", async () => {
-    const response = await get("?status=EXPELLED&mentor=maybe");
+    const response = await get("?faculty=FAUA,1;--&status=EXPELLED&mentor=maybe");
     expect(response.status).toBe(400);
     expect(createClient).not.toHaveBeenCalled();
   });

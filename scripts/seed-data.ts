@@ -127,6 +127,15 @@ export const socialLinks = personas.flatMap((persona, index) =>
   })),
 );
 
+// One private portfolio piece each: a generated illustration, like the avatars.
+export const media = personas.map((_, index) => ({
+  media_id: `00000000-0000-4000-9000-${String(index + 1).padStart(12, "0")}`,
+  person_id: personId(index + 1),
+  media_type: "PORTFOLIO",
+  url: `https://api.dicebear.com/9.x/shapes/svg?seed=unihub-portfolio-${index + 1}`,
+  is_private: true,
+}));
+
 // [person A, person B], numbered by position in `personas`, starting at 1.
 const edges: Record<string, [number, number][]> = {
   MENTOR: [[1, 4], [3, 26], [5, 2], [6, 8], [9, 13], [10, 28], [14, 16], [18, 20], [21, 22], [23, 30]],

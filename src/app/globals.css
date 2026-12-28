@@ -13,6 +13,9 @@
   --online: #248a3d;
   --offline: #d70015;
   --focus: #0071e3;
+  --accent: #0071e3;
+  --tint-l: 0.95;
+  --ink-l: 0.42;
 }
 
 [data-theme="dark"] {
@@ -26,6 +29,9 @@
   --online: #30d158;
   --offline: #ff453a;
   --focus: #2997ff;
+  --accent: #2997ff;
+  --tint-l: 0.3;
+  --ink-l: 0.87;
 }
 
 @theme inline {
@@ -37,11 +43,31 @@
   --color-line: var(--line);
   --color-online: var(--online);
   --color-offline: var(--offline);
+  --color-accent: var(--accent);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
+/* Faculty colors. --hue comes from facultyHue(); lightness follows the theme. */
+@utility bg-faculty {
+  background-color: oklch(var(--tint-l) 0.04 var(--hue));
+}
+
+@utility text-faculty {
+  color: oklch(var(--ink-l) 0.1 var(--hue));
+}
+
 @layer base {
+  /* Reserve the scrollbar's space so opening a drawer never shifts the page. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
   body {
     @apply bg-background font-sans text-foreground antialiased;
   }
@@ -56,8 +82,10 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    * {
+    *,
+    ::backdrop {
       transition-duration: 0s !important;
+      animation: none !important;
     }
   }
 }

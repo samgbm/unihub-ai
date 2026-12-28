@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 const ROUTE = "/api/directory";
 // Named explicitly so a column added to the view is never served by accident.
 const COLUMNS =
-  "person_id, first_name, last_name, faculty_code, faculty_name, academic_status, enrollment_year, bio, skills, open_to_mentor, is_featured, avatar_url, masked_email, masked_phone, is_unmasked";
+  "person_id, first_name, last_name, faculty_code, faculty_name, academic_status, enrollment_year, bio, skills, open_to_mentor, is_featured, avatar_url, masked_email, masked_phone, is_unmasked, relationships, social_links, locked_media";
 
 export async function GET(request: NextRequest) {
   const elapsed = startTimer();
@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
 
     let query = supabase.from("v_directory_masked").select(COLUMNS);
-    if (faculty) query = query.eq("faculty_code", faculty);
+    if (faculty) query = query.in("faculty_code", faculty);
     if (status) query = query.eq("academic_status", status);
     if (mentor !== undefined) query = query.eq("open_to_mentor", mentor);
     for (const term of toSearchTerms(q)) query = query.ilike("search_text", `%${term}%`);
