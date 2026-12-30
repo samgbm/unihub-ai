@@ -12,7 +12,10 @@ export function ConnectionActions({ connection }: { connection: Connection }) {
   const { request, errors } = useLocale().t.account;
   const { reload } = useAccount();
   const { busy, error, run } = useAction();
-  const { request_id, direction, status } = connection;
+  const { request_id, direction, status, peer } = connection;
+  const { account } = useAccount();
+  const answerAsDummy =
+    Boolean(account?.is_admin) && peer.is_dummy && direction === "OUTGOING" && status === "PENDING";
 
   const answer = (action: "APPROVE" | "DECLINE") =>
     run(async () => {
@@ -32,7 +35,10 @@ export function ConnectionActions({ connection }: { connection: Connection }) {
   return (
     <div>
       <div className="flex flex-wrap gap-2">
-        {incoming && status !== "APPROVED" && (
+        {answerAsDummy && (
+          <p className="w-full text-xs text-pretty text-muted">{request.answerDummy}</p>
+        )}
+        {(incoming || answerAsDummy) && status !== "APPROVED" && (
           <button
             type="button"
             disabled={busy}
@@ -42,7 +48,7 @@ export function ConnectionActions({ connection }: { connection: Connection }) {
             {status === "PENDING" ? request.accept : request.acceptAfterAll}
           </button>
         )}
-        {incoming && status === "PENDING" && (
+        {(incoming || answerAsDummy) && status === "PENDING" && (
           <button type="button" disabled={busy} onClick={() => answer("DECLINE")} className={quiet}>
             {request.decline}
           </button>
@@ -57,7 +63,7 @@ export function ConnectionActions({ connection }: { connection: Connection }) {
             {request.stop}
           </button>
         )}
-        {!incoming && status === "PENDING" && (
+        {!incoming && status === "PENDING" && !answerAsDummy && (
           <button type="button" disabled={busy} onClick={withdraw} className={quiet}>
             {request.withdraw}
           </button>

@@ -43,7 +43,7 @@ export function StudentCard({ person, onSelect }: StudentCardProps) {
             </button>
           </h3>
           <p className="truncate text-sm text-muted">
-            {t.academicStatus[person.academic_status]}, {person.university_code}
+            {person.is_dummy ? t.directory.dummy : `${t.academicStatus[person.academic_status]}, ${person.university_code}`}
           </p>
         </div>
         <FacultyBadge code={person.faculty_code} className="self-start" />

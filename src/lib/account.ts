@@ -47,6 +47,7 @@ export type Account = {
   email: string;
   /** Null when the address is not at a listed university. */
   university_code: University | null;
+  is_admin: boolean;
   credits_left: number;
   person: MyProfile | null;
 };
@@ -65,6 +66,7 @@ export type Connection = {
     avatar_url: string | null;
     faculty_code: string;
     university_code: University;
+    is_dummy: boolean;
   };
 };
 

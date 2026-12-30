@@ -31,6 +31,7 @@ function person(id: string, over: Partial<DirectoryRecord>): DirectoryRecord {
     relationships: [],
     social_links: [],
     locked_media: ["PORTFOLIO"],
+    is_dummy: true,
     ...over,
   };
 }

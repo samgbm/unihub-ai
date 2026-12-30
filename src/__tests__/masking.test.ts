@@ -78,6 +78,7 @@ describe("migrations in Postgres", () => {
         { platform: "LinkedIn", url: expect.stringContaining("https://www.linkedin.com/in/") },
       ],
       locked_media: ["PORTFOLIO"],
+      is_dummy: false,
     });
   });
 
@@ -86,7 +87,7 @@ describe("migrations in Postgres", () => {
       `select relname, relrowsecurity from pg_class
        where relnamespace = 'public'::regnamespace and relkind = 'r'`,
     );
-    expect(tables).toHaveLength(11);
+    expect(tables).toHaveLength(12);
 
     await db.exec(`set role ${role}`);
     for (const { relname, relrowsecurity } of tables) {
@@ -135,6 +136,7 @@ describe("GET /api/directory", () => {
     relationships: [],
     social_links: [],
     locked_media: ["PORTFOLIO"],
+    is_dummy: false,
   };
 
   let logs: jest.SpyInstance[];

@@ -47,9 +47,10 @@ export type Database = {
           avatar_url: string | null;
           user_id: string | null;
           is_public: boolean;
+          is_dummy: boolean;
           created_at: string;
         },
-        "person_id" | "phone_number" | "avatar_url" | "user_id" | "is_public" | "created_at"
+        "person_id" | "phone_number" | "avatar_url" | "user_id" | "is_public" | "is_dummy" | "created_at"
       >;
       student_profile: Table<
         {
@@ -84,10 +85,11 @@ export type Database = {
           person_id: string;
           media_type: string;
           title: string;
+          url: string | null;
           is_private: boolean;
           created_at: string;
         },
-        "media_id" | "title" | "is_private" | "created_at"
+        "media_id" | "title" | "url" | "is_private" | "created_at"
       >;
       unmask_requests: Table<
         {
@@ -132,6 +134,7 @@ export type Database = {
           social_links: Json | null;
           locked_media: string[] | null;
           university_code: string | null;
+          is_dummy: boolean | null;
         };
         Relationships: [];
       };
@@ -168,6 +171,7 @@ export type Database = {
       };
       remove_media: { Args: { p_media_id: string }; Returns: undefined };
       delete_account: { Args: never; Returns: undefined };
+      can_sign_in: { Args: { p_email: string }; Returns: boolean };
     };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;

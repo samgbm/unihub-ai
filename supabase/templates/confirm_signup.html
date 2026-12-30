@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>UniHub AI</title>
+<style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  @media (max-width: 520px) {
+    .card { padding: 36px 24px !important; }
+    .title { font-size: 26px !important; }
+  }
+  @media (prefers-color-scheme: dark) {
+    .page { background-color: #000000 !important; }
+    .card { background-color: #1c1c1e !important; border-color: #38383a !important; }
+    .ink { color: #f5f5f7 !important; }
+    .soft { color: #a1a1a6 !important; }
+    .rule { border-color: #38383a !important; }
+    .link { color: #2997ff !important; }
+  }
+</style>
+</head>
+<body class="page" style="margin:0;padding:0;background-color:#f5f5f7;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Confirma tu correo para crear tu perfil. Confirm your email to get started.</div>
+<table role="presentation" class="page" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f5f7" style="background-color:#f5f5f7;">
+<tr>
+<td align="center" style="padding:40px 16px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
+    <tr>
+      <td class="ink" align="center" style="padding:0 0 24px;font-size:18px;line-height:24px;font-weight:600;letter-spacing:-0.2px;color:#1d1d1f;">UniHub AI</td>
+    </tr>
+    <tr>
+      <td class="card" bgcolor="#ffffff" style="padding:44px 40px;background-color:#ffffff;border:1px solid #e5e5ea;border-radius:24px;">
+        <h1 class="title ink" style="margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-0.6px;color:#1d1d1f;">Te damos la bienvenida</h1>
+        <p class="ink" style="margin:14px 0 0;font-size:16px;line-height:25px;color:#1d1d1f;">Confirma tu correo de estudiante para entrar a UniHub y crear tu perfil.</p>
+        <p class="soft" lang="en" style="margin:8px 0 0;font-size:14px;line-height:21px;color:#6e6e73;">Welcome. Confirm your student email to enter UniHub and create your profile.</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:30px 0 0;">
+          <tr>
+            <td align="center" bgcolor="#0071e3" style="background-color:#0071e3;border-radius:980px;">
+              <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}" style="display:block;padding:15px 24px;font-size:16px;line-height:22px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:980px;">Confirmar correo &nbsp;/&nbsp; Confirm</a>
+            </td>
+          </tr>
+        </table>
+        <p class="soft" style="margin:18px 0 0;font-size:13px;line-height:20px;text-align:center;color:#6e6e73;">Vence en una hora y solo sirve una vez.<br><span lang="en">Expires in one hour and works once.</span></p>
+        <div class="rule" style="margin:30px 0 0;padding:22px 0 0;border-top:1px solid #e5e5ea;">
+          <p class="soft" style="margin:0;font-size:12px;line-height:18px;color:#6e6e73;">¿El botón no funciona? Copia este enlace. <span lang="en">Button not working? Copy this link.</span></p>
+          <p style="margin:6px 0 0;font-size:12px;line-height:18px;word-break:break-all;"><a class="link" href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}" style="color:#0066cc;text-decoration:none;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}</a></p>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td class="soft" align="center" style="padding:24px 20px 0;font-size:12px;line-height:18px;color:#6e6e73;">Enviado a {{ .Email }}.<br>Si no lo pediste, ignora este correo.<br><span lang="en">If you didn't ask for this, ignore this email.</span></td>
+    </tr>
+  </table>
+</td>
+</tr>
+</table>
+</body>
+</html>

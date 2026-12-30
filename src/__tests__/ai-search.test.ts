@@ -32,6 +32,7 @@ const maia = {
   ],
   social_links: [],
   locked_media: ["PORTFOLIO"],
+  is_dummy: false,
 };
 
 const claudeOutput = {

@@ -62,6 +62,7 @@ export const directoryRecordSchema = z.object({
     z.object({ platform: z.string(), url: z.url({ protocol: /^https$/ }) }),
   ),
   locked_media: z.array(z.enum(["PHOTO", "PORTFOLIO"])),
+  is_dummy: z.boolean(),
 });
 
 export type DirectoryRecord = z.infer<typeof directoryRecordSchema>;
@@ -69,7 +70,7 @@ export type Relationship = z.infer<typeof relationshipSchema>;
 
 // Named explicitly so a column added to the view is never served by accident.
 export const DIRECTORY_COLUMNS =
-  "person_id, first_name, last_name, university_code, faculty_code, faculty_name, academic_status, enrollment_year, bio, skills, open_to_mentor, is_featured, avatar_url, masked_email, masked_phone, is_unmasked, relationships, social_links, locked_media";
+  "person_id, first_name, last_name, university_code, faculty_code, faculty_name, academic_status, enrollment_year, bio, skills, open_to_mentor, is_featured, avatar_url, masked_email, masked_phone, is_unmasked, relationships, social_links, locked_media, is_dummy";
 
 /** Validates rows from the view. Throws if any row breaks the masking contract. */
 export function parseDirectoryRows(data: unknown): DirectoryRecord[] {

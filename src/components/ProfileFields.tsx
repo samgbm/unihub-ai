@@ -1,7 +1,7 @@
 "use client";
 
 import { ACADEMIC_STATUSES, type AcademicStatus, LIMITS, type ProfileInput } from "@/lib/account";
-import { facultiesOf, facultyNames, type University } from "@/lib/faculties";
+import { FACULTY_CODES, facultiesOf, facultyNames, type University } from "@/lib/faculties";
 import { Field, SwitchField } from "./Field";
 import { LinkFields } from "./LinkFields";
 import { useLocale } from "./locale-provider";
@@ -9,7 +9,8 @@ import { SkillsInput } from "./SkillsInput";
 
 type ProfileFieldsProps = {
   draft: ProfileInput;
-  university: University;
+  /** Null for the admin, who may join any faculty. */
+  university: University | null;
   onChange: (changes: Partial<ProfileInput>) => void;
 };
 
@@ -39,7 +40,7 @@ export function ProfileFields({ draft, university, onChange }: ProfileFieldsProp
           <select id={id} required value={draft.faculty_code}
             onChange={(event) => onChange({ faculty_code: event.target.value })} className={input}>
             <option value="" disabled>{profile.choose}</option>
-            {facultiesOf(university).map((code) => (
+            {(university ? facultiesOf(university) : FACULTY_CODES).map((code) => (
               <option key={code} value={code}>{facultyNames[code][locale]}</option>
             ))}
           </select>

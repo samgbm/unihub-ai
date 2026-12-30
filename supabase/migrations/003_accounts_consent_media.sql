@@ -120,9 +120,10 @@ alter table public.student_profile
 alter table public.person_social_link
   add constraint person_social_link_handle_check check (handle ~ '^[A-Za-z0-9._%-]{1,100}$');
 
--- Files live in storage at <person_id>/<media_id>, so there is no url to store or leak.
+-- Uploaded files live in storage at <person_id>/<media_id>. Dummy profiles keep their
+-- placeholder url, which is only returned after both people agree to share.
 alter table public.person_media
-  drop column url,
+  alter column url drop not null,
   add column title text not null default '' check (length(title) <= 80 and title !~ '[[:cntrl:]]');
 create unique index person_media_one_photo_idx on public.person_media (person_id)
   where media_type = 'PHOTO';

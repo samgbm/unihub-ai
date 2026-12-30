@@ -1,5 +1,12 @@
--- UniHub AI, Increment 5 launch: removes the 30 invented profiles from the live directory.
--- Their ids and reserved .example addresses can never belong to a real person.
+-- UniHub AI: keep the invented directory profiles and mark them as dummy data.
+-- They stay listed so the product can be tried before real students join.
 
-delete from public.person
-where person_id::text like '00000000-0000-4000-8000-%' and email like '%@uni.example';
+alter table public.person
+  add column is_dummy boolean not null default false;
+comment on column public.person.is_dummy is
+  'Invented profile kept for trying the product. Not a real student.';
+
+update public.person
+set is_dummy = true, is_public = true
+where person_id::text like '00000000-0000-4000-8000-%'
+  and email like '%@uni.example';

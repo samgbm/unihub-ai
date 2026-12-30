@@ -53,6 +53,11 @@ function Profile({ person, onSelect }: { person: DirectoryRecord; onSelect: (id:
         </p>
         <p className="ml-auto text-right text-muted">{t.profile.since(person.enrollment_year)}</p>
       </div>
+      {person.is_dummy && (
+        <p className="mt-4 rounded-2xl border border-line bg-fill/60 px-4 py-3 text-sm text-pretty">
+          {t.directory.dummy}
+        </p>
+      )}
       <p className="mt-5 text-base leading-relaxed text-pretty">{person.bio}</p>
 
       {person.skills.length > 0 && (

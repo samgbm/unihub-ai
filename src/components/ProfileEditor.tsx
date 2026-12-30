@@ -64,7 +64,7 @@ function Editor({ account }: { account: Account }) {
         <p className="mt-1 truncate text-sm text-muted">{account.email}</p>
         <p className="mt-4 text-sm leading-relaxed text-pretty">{t.intro}</p>
         {person && <PhotoField person={person} />}
-        <ProfileFields draft={draft} university={account.university_code!} onChange={change} />
+        <ProfileFields draft={draft} university={account.university_code} onChange={change} />
         {person && <PortfolioEditor items={person.portfolio} />}
         <div className="mt-10 border-t border-line pt-6">
           <button type="button" onClick={leave} disabled={busy} className="btn btn-quiet">
@@ -117,8 +117,8 @@ export function ProfileEditor() {
       label={account?.person ? t.editTitle : t.createTitle}
       className="max-w-[520px]"
     >
-      {account?.university_code && <Editor account={account} />}
-      {account && !account.university_code && <WrongUniversity email={account.email} />}
+      {(account?.university_code || account?.is_admin) && <Editor account={account} />}
+      {account && !account.university_code && !account.is_admin && <WrongUniversity email={account.email} />}
     </SlideOver>
   );
 }

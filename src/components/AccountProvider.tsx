@@ -40,7 +40,9 @@ function useAccountState() {
     // Nothing is set until the response arrives, which the rule cannot see through refresh().
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh().then((next) => {
-      if (next?.account?.university_code && !next.account.person) setPanel("profile");
+      if ((next?.account?.university_code || next?.account?.is_admin) && !next.account.person) {
+        setPanel("profile");
+      }
       if (new URLSearchParams(window.location.search).get("auth") !== "failed") return;
       window.history.replaceState(null, "", window.location.pathname);
       setLinkFailed(true);

@@ -243,9 +243,51 @@ describe("who can see and do what", () => {
   ])("treats %s as a visitor", async (_case, email, confirmed) => {
     const beto = await join("Beto");
     user = await createUser(db, email, confirmed);
-    expect((await me()).account).toMatchObject({ university_code: null, person: null });
+    expect((await me()).account).toMatchObject({ university_code: null, is_admin: false, person: null });
     expect(await directory()).toEqual([]);
     expect(await ask(beto.id)).toEqual({ status: 403, body: { error: "PROFILE_REQUIRED" } });
+  });
+
+  it("lets the admin answer a request sent to a dummy profile", async () => {
+    const dummyId = "00000000-0000-4000-8000-000000000099";
+    await db.exec("reset role");
+    await db.query(
+      `insert into person (person_id, first_name, last_name, email, phone_number, is_public, is_dummy)
+       values ($1, 'Dummy', 'Profile', 'dummy.profile@uni.example', '+51 900 000 099', true, true)`,
+      [dummyId],
+    );
+    await db.query(
+      `insert into student_profile (person_id, faculty_id, enrollment_year) values ($1, 3, 2022)`,
+      [dummyId],
+    );
+
+    user = await createUser(db, "samuelsan333@gmail.com");
+    expect((await me()).account).toMatchObject({ is_admin: true, university_code: null });
+    const saved = await read(
+      await putMe(
+        request("/api/me", "PUT", {
+          first_name: "Admin",
+          last_name: "Tester",
+          phone_number: "+51 900 000 001",
+          is_public: false,
+          faculty_code: "FIIS",
+          academic_status: "ACTIVE",
+          enrollment_year: 2023,
+          bio: "",
+          skills: [],
+          open_to_mentor: false,
+          links: {},
+        }),
+      ),
+    );
+    expect(saved.status).toBe(200);
+    const sent = await ask(dummyId);
+    expect(sent.status).toBe(201);
+    expect(await answer(sent.body.request_id, "APPROVE")).toMatchObject({
+      status: 200,
+      body: { status: "APPROVED", unmasked: { email: "dummy.profile@uni.example", is_unmasked: true } },
+    });
+    expect((await contactOf(dummyId)).body.unmasked.email).toBe("dummy.profile@uni.example");
   });
 
   it("refuses a faculty of another university", async () => {
