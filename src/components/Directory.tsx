@@ -2,8 +2,10 @@
 
 import { SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
+import { useAsk } from "@/hooks/use-ask";
 import { useDirectory } from "@/hooks/use-directory";
 import { useFilters } from "@/hooks/use-filters";
+import { AskUniHubBar } from "./AskUniHubBar";
 import { BentoSpotlight } from "./BentoSpotlight";
 import { FilterSidebar } from "./FilterSidebar";
 import { Hero } from "./hero";
@@ -15,10 +17,15 @@ export function Directory() {
   const { t } = useLocale();
   const filters = useFilters();
   const directory = useDirectory(filters);
+  // Each question starts from a clean sidebar. Filters set afterwards narrow its results.
+  const ask = useAsk(filters.reset);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [profile, setProfile] = useState<{ id: string; open: boolean }>();
 
-  const { everyone, students } = directory;
+  const { everyone } = directory;
+  const asking = ask.status !== "idle";
+  const students = asking ? ask.answer?.results.filter(filters.matches) : directory.students;
+  const failed = asking ? ask.status === "error" : directory.failed;
   const person = [...(everyone ?? []), ...(students ?? [])].find(
     (candidate) => candidate.person_id === profile?.id,
   );
@@ -36,7 +43,8 @@ export function Directory() {
       <main className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-8">
         <div className="@container mx-auto max-w-6xl">
           <Hero />
-          {!directory.everyoneFailed && (
+          <AskUniHubBar ask={ask} />
+          {!asking && !directory.everyoneFailed && (
             <div className="mt-6">
               <BentoSpotlight everyone={everyone} onSelect={openProfile} />
             </div>
@@ -46,7 +54,7 @@ export function Directory() {
             <h2 className="text-xl font-semibold tracking-tight">{t.directory.title}</h2>
             <p role="status" className="text-sm text-muted">
               {students ? t.directory.count(students.length) : (
-                <span className="sr-only">{!directory.failed && t.directory.loading}</span>
+                <span className="sr-only">{!failed && (asking ? t.ask.working : t.directory.loading)}</span>
               )}
             </p>
             <button
@@ -64,10 +72,14 @@ export function Directory() {
 
           <StudentCardGrid
             students={students}
-            failed={directory.failed}
+            failed={failed}
+            matched={asking}
             onSelect={openProfile}
-            onReset={filters.reset}
-            onRetry={directory.retry}
+            onReset={() => {
+              ask.clear();
+              filters.reset();
+            }}
+            onRetry={asking ? ask.retry : directory.retry}
           />
         </div>
       </main>

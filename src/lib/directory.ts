@@ -65,6 +65,20 @@ export const directoryRecordSchema = z.object({
 export type DirectoryRecord = z.infer<typeof directoryRecordSchema>;
 export type Relationship = z.infer<typeof relationshipSchema>;
 
+// Named explicitly so a column added to the view is never served by accident.
+export const DIRECTORY_COLUMNS =
+  "person_id, first_name, last_name, faculty_code, faculty_name, academic_status, enrollment_year, bio, skills, open_to_mentor, is_featured, avatar_url, masked_email, masked_phone, is_unmasked, relationships, social_links, locked_media";
+
+/** Validates rows from the view. Throws if any row breaks the masking contract. */
+export function parseDirectoryRows(data: unknown): DirectoryRecord[] {
+  const records = z.array(directoryRecordSchema).safeParse(data);
+  if (records.success) return records.data;
+
+  // Name field paths only: the rejected values could be raw PII.
+  const paths = records.error.issues.map((issue) => issue.path.join("."));
+  throw new Error(`Rows failed the masking contract at ${paths.join(", ")}`);
+}
+
 /**
  * Splits free text into accent-folded terms matching the view's search_text column.
  * LIKE wildcards count as separators, so callers cannot inject patterns.

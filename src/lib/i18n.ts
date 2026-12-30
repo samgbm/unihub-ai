@@ -6,8 +6,47 @@ export const LOCALE_COOKIE = "locale";
 const en = {
   metaDescription:
     "Find classmates, mentors and collaborators across your university, with contact details kept private until you both agree to share them.",
-  search: "Search UniHub",
-  searchSoon: "Search is coming soon",
+  ask: {
+    label: "Ask UniHub",
+    placeholder: "Who are you looking for?",
+    submit: "Search",
+    examples: [
+      "Architecture mentors with CAD",
+      "CS teammates for hackathons",
+      "Alumni open to mentoring",
+    ],
+    working: "Reading your question",
+    clear: "Clear search",
+    pills: {
+      faculty: "Faculty",
+      status: "Status",
+      mentor: "Mentor",
+      skill: "Skill",
+      connection: "Connection",
+    },
+    yes: "Yes",
+    no: "No",
+    keywords: "Keyword match",
+    keywordSummary: "Matched on keywords, because the AI search was not available.",
+    noFilters: "Nothing to filter on yet. Mention a faculty, a skill, mentoring or alumni.",
+    reason: {
+      subject: {
+        ACTIVE: (faculty: string) => `${faculty} student`,
+        EXCHANGE: (faculty: string) => `${faculty} exchange student`,
+        ON_LEAVE: (faculty: string) => `${faculty} student on leave`,
+        ALUMNI: (faculty: string) => `${faculty} graduate`,
+      },
+      knows: (skills: string) => `knows ${skills}`,
+      mentor: "is open to mentoring",
+      edges: {
+        MENTOR: (names: string) => `already mentors ${names}`,
+        TEAMMATE: (names: string) => `has teamed up with ${names}`,
+        CLUB_PEER: (names: string) => `shares a club with ${names}`,
+      },
+      sentence: (subject: string, clauses: string) =>
+        clauses ? `${subject} who ${clauses}.` : `${subject}.`,
+    },
+  },
   toggleTheme: "Switch between light and dark theme",
   language: "Language",
   status: {
@@ -90,8 +129,49 @@ export type Dictionary = typeof en;
 const es: Dictionary = {
   metaDescription:
     "Encuentra compañeros, mentores y colaboradores en tu universidad. Los datos de contacto son privados hasta que ambos acepten compartirlos.",
-  search: "Buscar en UniHub",
-  searchSoon: "La búsqueda estará disponible pronto",
+  ask: {
+    label: "Pregunta a UniHub",
+    placeholder: "¿A quién buscas?",
+    submit: "Buscar",
+    examples: [
+      "Mentores de Arquitectura con CAD",
+      "Compañeros de equipo de computación para hackatones",
+      "Egresados disponibles como mentores",
+    ],
+    working: "Leyendo tu pregunta",
+    clear: "Borrar búsqueda",
+    pills: {
+      faculty: "Facultad",
+      status: "Situación",
+      mentor: "Mentor",
+      skill: "Habilidad",
+      connection: "Conexión",
+    },
+    yes: "Sí",
+    no: "No",
+    keywords: "Por palabras clave",
+    keywordSummary:
+      "Resultados por palabras clave, porque la búsqueda con IA no estaba disponible.",
+    noFilters:
+      "Aún no hay nada que filtrar. Menciona una facultad, una habilidad, mentoría o egresados.",
+    reason: {
+      subject: {
+        ACTIVE: (faculty) => `Estudiante de ${faculty}`,
+        EXCHANGE: (faculty) => `Estudiante de intercambio en ${faculty}`,
+        ON_LEAVE: (faculty) => `Estudiante de ${faculty} en licencia`,
+        ALUMNI: (faculty) => `Persona egresada de ${faculty}`,
+      },
+      knows: (skills) => `maneja ${skills}`,
+      mentor: "ofrece mentoría",
+      edges: {
+        MENTOR: (names) => `ya es mentor de ${names}`,
+        TEAMMATE: (names) => `formó equipo con ${names}`,
+        CLUB_PEER: (names) => `comparte club con ${names}`,
+      },
+      sentence: (subject, clauses) =>
+        clauses ? `${subject} que ${clauses}.` : `${subject}.`,
+    },
+  },
   toggleTheme: "Cambiar entre tema claro y oscuro",
   language: "Idioma",
   status: {

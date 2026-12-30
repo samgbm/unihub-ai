@@ -9,8 +9,10 @@ const SKELETONS = 9;
 
 type StudentCardGridProps = {
   /** Undefined until the first response arrives. */
-  students?: DirectoryRecord[];
+  students?: (DirectoryRecord & { matchReason?: string })[];
   failed: boolean;
+  /** Showing Ask UniHub results, whose cards are taller. */
+  matched?: boolean;
   onSelect: (personId: string) => void;
   onReset: () => void;
   onRetry: () => void;
@@ -46,6 +48,7 @@ function Notice({ icon: Icon, title, body, action, onAction }: NoticeProps) {
 export function StudentCardGrid({
   students,
   failed,
+  matched,
   onSelect,
   onReset,
   onRetry,
@@ -85,7 +88,9 @@ export function StudentCardGrid({
         ? students.map((person) => (
             <StudentCard key={person.person_id} person={person} onSelect={onSelect} />
           ))
-        : Array.from({ length: SKELETONS }, (_, index) => <StudentCardSkeleton key={index} />)}
+        : Array.from({ length: SKELETONS }, (_, index) => (
+            <StudentCardSkeleton key={index} matched={matched} />
+          ))}
     </div>
   );
 }

@@ -1,9 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import {
+  DIRECTORY_COLUMNS,
   type DirectoryRecord,
   directoryQuerySchema,
-  directoryRecordSchema,
+  parseDirectoryRows,
   toSearchTerms,
 } from "@/lib/directory";
 import { logger, startTimer } from "@/lib/logger";
@@ -13,9 +13,6 @@ import { createClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 const ROUTE = "/api/directory";
-// Named explicitly so a column added to the view is never served by accident.
-const COLUMNS =
-  "person_id, first_name, last_name, faculty_code, faculty_name, academic_status, enrollment_year, bio, skills, open_to_mentor, is_featured, avatar_url, masked_email, masked_phone, is_unmasked, relationships, social_links, locked_media";
 
 export async function GET(request: NextRequest) {
   const elapsed = startTimer();
@@ -48,7 +45,7 @@ export async function GET(request: NextRequest) {
     const { faculty, status, mentor, q } = params.data;
     const supabase = await createClient();
 
-    let query = supabase.from("v_directory_masked").select(COLUMNS);
+    let query = supabase.from("v_directory_masked").select(DIRECTORY_COLUMNS);
     if (faculty) query = query.in("faculty_code", faculty);
     if (status) query = query.eq("academic_status", status);
     if (mentor !== undefined) query = query.eq("open_to_mentor", mentor);
@@ -60,22 +57,17 @@ export async function GET(request: NextRequest) {
       .order("person_id");
     if (error) throw new Error(`${error.code}: ${error.message}`);
 
-    const records = z.array(directoryRecordSchema).safeParse(data);
-    if (!records.success) {
-      // Log field paths only: the rejected values could be raw PII.
-      const paths = records.error.issues.map((issue) => issue.path.join("."));
-      throw new Error(`Rows failed the masking contract at ${paths.join(", ")}`);
-    }
+    const records = parseDirectoryRows(data);
 
     // The search text itself is not logged; people search for names.
     logger.info("Directory query ok", {
       route: ROUTE,
       durationMs: elapsed(),
       status: 200,
-      count: records.data.length,
+      count: records.length,
       filters: { faculty, status, mentor, hasSearch: Boolean(q) },
     });
-    return respond(200, records.data);
+    return respond(200, records);
   } catch (error) {
     const status = error instanceof SupabaseConfigError ? 503 : 502;
     logger.error("Directory query failed", {

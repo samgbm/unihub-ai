@@ -180,6 +180,67 @@ it("opens the profile drawer from the top mentor tile", async () => {
   expect(await screen.findByRole("dialog", { name: "Maia Quintanar" })).toBeInTheDocument();
 });
 
+describe("Ask UniHub", () => {
+  const answer = {
+    plan: {
+      faculties: ["FAUA"],
+      openToMentor: true,
+      requiredSkills: ["CAD"],
+      intentSummary: "Architecture mentors who know CAD.",
+    },
+    results: [{ ...maia, matchReason: "FAUA student who knows CAD." }],
+    latencyMs: 420.4,
+    model: "claude-haiku-5-5",
+  };
+  const askApi = jest.fn();
+
+  beforeEach(() => {
+    askApi.mockResolvedValue({ ok: true, json: async () => answer });
+    global.fetch = ((url: string, init?: RequestInit) =>
+      url === "/api/ai-search" ? askApi(init?.body) : directoryApi(url)) as never;
+  });
+
+  const bar = () => within(screen.getByRole("region", { name: "Ask UniHub" }));
+
+  it("shows the extracted filters and matched cards for a demo chip, then clears", async () => {
+    renderDirectory("?faculty=FIIS");
+    await waitFor(() => expect(cardNames()).toEqual(["Zoe Tamayo"]));
+
+    fireEvent.click(bar().getByRole("button", { name: "Architecture mentors with CAD" }));
+
+    expect(await screen.findByText("FAUA student who knows CAD.")).toBeInTheDocument();
+    expect(askApi).toHaveBeenCalledWith('{"query":"Architecture mentors with CAD"}');
+    // The earlier sidebar filter would have hidden this match.
+    expect(cardNames()).toEqual(["Maia Quintanar"]);
+    const pills = bar().getAllByRole("listitem").map((item) => item.textContent);
+    expect(pills).toEqual(
+      expect.arrayContaining([
+        "Faculty: FAUA", "Skill: CAD", "Mentor: Yes", "Claude Haiku", "420ms",
+      ]),
+    );
+
+    fireEvent.click(bar().getByRole("button", { name: "Clear search" }));
+    await waitFor(() => expect(cardNames()).toHaveLength(2));
+  });
+
+  it("focuses the bar with the keyboard and retries a failed question", async () => {
+    askApi.mockRejectedValueOnce(new Error("offline"));
+    renderDirectory();
+    await screen.findAllByRole("article");
+
+    fireEvent.keyDown(window, { key: "k", metaKey: true });
+    const input = bar().getByRole("textbox", { name: "Ask UniHub" });
+    expect(input).toHaveFocus();
+
+    fireEvent.change(input, { target: { value: "CAD mentors" } });
+    fireEvent.submit(input);
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+
+    await waitFor(() => expect(cardNames()).toEqual(["Maia Quintanar"]));
+    expect(askApi).toHaveBeenCalledTimes(2);
+  });
+});
+
 it("offers a retry when the directory fails to load", async () => {
   directoryApi.mockRejectedValueOnce(new Error("offline"));
   renderDirectory();
