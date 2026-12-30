@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AccountMenu } from "./AccountMenu";
 import { LanguageToggle } from "./language-toggle";
 import { SearchTrigger } from "./search-trigger";
 import { SystemStatus } from "./system-status";
@@ -18,6 +19,7 @@ export function Navbar() {
         <SearchTrigger />
         <LanguageToggle />
         <ThemeToggle />
+        <AccountMenu />
       </nav>
     </header>
   );

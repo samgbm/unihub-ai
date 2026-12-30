@@ -1,19 +1,18 @@
 /** @jest-environment node */
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import { NextRequest } from "next/server";
 import { GET } from "@/app/api/directory/route";
 import { directoryRecordSchema, toSearchTerms } from "@/lib/directory";
 import { SupabaseConfigError } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
-import * as seed from "../../scripts/seed-data";
+import { createDatabase, loadPersonas } from "../../tests/database";
+import * as seed from "../../tests/personas";
 
 jest.mock("@/lib/supabase/server", () => ({ createClient: jest.fn() }));
 
 const rawValues = [
   ...seed.people.flatMap((person) => [person.email, person.phone_number]),
-  ...seed.media.map((item) => item.url),
+  ...seed.media.map((item) => item.media_id),
 ];
 
 function expectNoRawPii(payload: string) {
@@ -24,39 +23,8 @@ describe("migrations in Postgres", () => {
   let db: PGlite;
 
   beforeAll(async () => {
-    db = new PGlite();
-    // Reproduce Supabase's roles and its permissive default grants, so the test
-    // proves that the migration revokes them.
-    await db.exec(`
-      create role anon; create role authenticated; create role service_role bypassrls;
-      alter default privileges in schema public
-        grant all on tables to anon, authenticated, service_role;
-    `);
-    const migrations = join(process.cwd(), "supabase/migrations");
-    for (const file of readdirSync(migrations).sort()) {
-      await db.exec(readFileSync(join(migrations, file), "utf8"));
-    }
-
-    const tables: [string, Record<string, unknown>[]][] = [
-      ["faculty", seed.faculties],
-      ["relationship_type", seed.relationshipTypes],
-      ["social_platform", seed.socialPlatforms],
-      ["person", seed.people],
-      ["student_profile", seed.studentProfiles],
-      ["person_social_link", seed.socialLinks],
-      ["person_relationship", seed.relationships],
-      ["person_media", seed.media],
-    ];
-    await db.exec("set role service_role");
-    for (const [table, rows] of tables) {
-      const columns = Object.keys(rows[0] ?? {}).join(", ");
-      await db.query(
-        `insert into ${table} (${columns})
-         select ${columns} from json_populate_recordset(null::${table}, $1)`,
-        [JSON.stringify(rows)],
-      );
-    }
-    await db.exec("reset role");
+    db = await createDatabase();
+    await loadPersonas(db);
   }, 60_000);
 
   afterEach(() => db.exec("reset role"));
@@ -118,7 +86,7 @@ describe("migrations in Postgres", () => {
       `select relname, relrowsecurity from pg_class
        where relnamespace = 'public'::regnamespace and relkind = 'r'`,
     );
-    expect(tables).toHaveLength(9);
+    expect(tables).toHaveLength(11);
 
     await db.exec(`set role ${role}`);
     for (const { relname, relrowsecurity } of tables) {
@@ -151,6 +119,7 @@ describe("GET /api/directory", () => {
     person_id: seed.people[0]?.person_id,
     first_name: "Maia",
     last_name: "Quintanar",
+    university_code: "UNI",
     faculty_code: "FAUA",
     faculty_name: "Architecture, Urbanism and Arts",
     academic_status: "ACTIVE",

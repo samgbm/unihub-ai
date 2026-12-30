@@ -1,14 +1,14 @@
 "use client";
 
 import { ArrowUpRight, BadgeCheck } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import type { DirectoryRecord } from "@/lib/directory";
 import { facultyName } from "@/lib/faculties";
 import { Avatar } from "./Avatar";
+import { ContactSection } from "./ContactSection";
 import { FacultyBadge } from "./FacultyBadge";
-import { LockedMedia } from "./LockedMedia";
 import { useLocale } from "./locale-provider";
-import { MaskedValue } from "./MaskedValue";
+import { ProfileSection } from "./ProfileSection";
 import { RelationshipList } from "./RelationshipList";
 import { SkillPills } from "./SkillPills";
 import { SlideOver } from "./SlideOver";
@@ -20,15 +20,6 @@ type ProfileDrawerProps = {
   onClose: () => void;
   onSelect: (personId: string) => void;
 };
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="mt-7">
-      <h3 className="mb-2.5 text-sm font-semibold">{title}</h3>
-      {children}
-    </section>
-  );
-}
 
 function Profile({ person, onSelect }: { person: DirectoryRecord; onSelect: (id: string) => void }) {
   const { locale, t } = useLocale();
@@ -51,7 +42,7 @@ function Profile({ person, onSelect }: { person: DirectoryRecord; onSelect: (id:
       <div className="mt-2 flex items-center gap-2 text-sm">
         <FacultyBadge code={person.faculty_code} />
         <span className="text-pretty text-muted">
-          {facultyName(person.faculty_code, locale, person.faculty_name)}
+          {facultyName(person.faculty_code, locale, person.faculty_name)}, {person.university_code}
         </span>
       </div>
       <div className="mt-4 flex items-center gap-3 rounded-2xl border border-line px-4 py-3 text-sm">
@@ -64,27 +55,17 @@ function Profile({ person, onSelect }: { person: DirectoryRecord; onSelect: (id:
       </div>
       <p className="mt-5 text-base leading-relaxed text-pretty">{person.bio}</p>
 
-      <Section title={t.profile.skills}>
-        <SkillPills skills={person.skills} />
-      </Section>
-      <Section title={t.profile.contact}>
-        <div className="space-y-1.5">
-          <MaskedValue label={t.directory.maskedEmail} value={person.masked_email} />
-          {person.masked_phone && (
-            <MaskedValue label={t.directory.maskedPhone} value={person.masked_phone} />
-          )}
-        </div>
-      </Section>
-      {person.locked_media.length > 0 && (
-        <Section title={t.profile.media}>
-          <LockedMedia person={person} />
-        </Section>
+      {person.skills.length > 0 && (
+        <ProfileSection title={t.profile.skills}>
+          <SkillPills skills={person.skills} />
+        </ProfileSection>
       )}
-      <Section title={t.profile.relationships}>
+      <ContactSection person={person} />
+      <ProfileSection title={t.profile.relationships}>
         <RelationshipList relationships={person.relationships} onSelect={onSelect} />
-      </Section>
+      </ProfileSection>
       {person.social_links.length > 0 && (
-        <Section title={t.profile.links}>
+        <ProfileSection title={t.profile.links}>
           <ul className="flex flex-wrap gap-2">
             {person.social_links.map(({ platform, url }) => (
               <li key={platform}>
@@ -100,7 +81,7 @@ function Profile({ person, onSelect }: { person: DirectoryRecord; onSelect: (id:
               </li>
             ))}
           </ul>
-        </Section>
+        </ProfileSection>
       )}
     </div>
   );

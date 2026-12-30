@@ -8,7 +8,6 @@ const optional = <T extends z.ZodType>(schema: T) =>
 const envSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: optional(z.url()),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: optional(z.string()),
-  SUPABASE_SERVICE_ROLE_KEY: optional(z.string()),
   ANTHROPIC_API_KEY: optional(z.string()),
 });
 

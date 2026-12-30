@@ -5,7 +5,7 @@ import { POST } from "@/app/api/ai-search/route";
 import { fallbackPlan } from "@/lib/ai/fallbackPlan";
 import { SupabaseConfigError } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
-import { people, studentProfiles } from "../../scripts/seed-data";
+import { people, studentProfiles } from "../../tests/personas";
 
 jest.mock("@/lib/supabase/server", () => ({ createClient: jest.fn() }));
 jest.mock("@anthropic-ai/sdk", () => ({ __esModule: true, default: jest.fn() }));
@@ -14,6 +14,7 @@ const maia = {
   person_id: "1",
   first_name: "Maia",
   last_name: "Quintanar",
+  university_code: "UNI",
   faculty_code: "FAUA",
   faculty_name: "Architecture, Urbanism and Arts",
   academic_status: "ACTIVE",
@@ -34,6 +35,7 @@ const maia = {
 };
 
 const claudeOutput = {
+  universities: [],
   faculties: ["FAUA"],
   academicStatus: null,
   openToMentor: true,
@@ -104,6 +106,7 @@ describe("POST /api/ai-search", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       plan: {
+        universities: [],
         faculties: ["FAUA"],
         openToMentor: true,
         requiredSkills: ["CAD"],
@@ -113,6 +116,7 @@ describe("POST /api/ai-search", () => {
         { ...maia, matchReason: "FAUA student who knows CAD and is open to mentoring." },
       ],
       latencyMs: expect.any(Number),
+      planMs: expect.any(Number),
       model: "claude-haiku-5-5",
     });
     expect(new Set(from.mock.calls.flat())).toEqual(new Set(["v_directory_masked"]));
@@ -171,12 +175,12 @@ describe("POST /api/ai-search", () => {
     expect(response.status).toBe(200);
     expect(body.model).toBe("keyword-fallback");
     expect(body.plan).toMatchObject({
-      faculties: ["FAUA"],
+      faculties: ["FAUA", "ARQ"],
       openToMentor: true,
       requiredSkills: ["CAD"],
     });
     expect(body.results).toHaveLength(1);
-    expect(query.in?.mock.calls).toEqual([["faculty_code", ["FAUA"]]]);
+    expect(query.in?.mock.calls).toEqual([["faculty_code", ["FAUA", "ARQ"]]]);
     expect(logged()).toContainEqual(
       expect.objectContaining({ level: "warn", route: "/api/ai-search" }),
     );
@@ -249,13 +253,14 @@ describe("fallbackPlan", () => {
   };
 
   it.each([
-    ["Architecture mentors with CAD", { faculties: ["FAUA"], openToMentor: true, requiredSkills: ["CAD"] }],
-    ["CS teammates for hackathons", { faculties: ["FIIS", "FC"], requiredSkills: [], relationshipType: "TEAMMATE" }],
+    ["Architecture mentors with CAD", { faculties: ["FAUA", "ARQ"], openToMentor: true, requiredSkills: ["CAD"] }],
+    ["CS teammates for hackathons", { faculties: ["FIIS", "FC", "ING", "FCM", "FISI"], requiredSkills: [], relationshipType: "TEAMMATE" }],
     ["Alumni open to mentoring", { faculties: [], academicStatus: "ALUMNI", openToMentor: true, requiredSkills: [] }],
-    ["Civil Engineering alumni", { faculties: ["FIC"], academicStatus: "ALUMNI", requiredSkills: [] }],
-    ["Egresados de Economía", { faculties: ["FIEECS"], academicStatus: "ALUMNI", requiredSkills: [] }],
+    ["Civil Engineering alumni", { faculties: ["FIC", "ING"], academicStatus: "ALUMNI", requiredSkills: [] }],
+    ["Egresados de Economía", { faculties: ["FIEECS", "ECO", "FCE"], academicStatus: "ALUMNI", requiredSkills: [] }],
     ["someone who knows R and c++", { faculties: [], requiredSkills: ["C++", "R"] }],
     ["Textile Chemistry", { faculties: [], requiredSkills: ["Textile Chemistry"] }],
+    ["UPC architecture students", { universities: ["UPC"], faculties: ["ARQ"], requiredSkills: [] }],
     ["who are you", { faculties: [], requiredSkills: [] }],
-  ])("reads %p", (query, expected) => expect(plan(query)).toEqual(expected));
+  ])("reads %p", (query, expected) => expect(plan(query)).toEqual({ universities: [], ...expected }));
 });

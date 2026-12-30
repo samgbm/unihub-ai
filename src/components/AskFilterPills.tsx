@@ -13,6 +13,7 @@ export function AskFilterPills({ answer }: { answer: AskAnswer }) {
   const { pills } = t.ask;
 
   const filters: [label: string, value: string][] = [
+    ...plan.universities.map((code): [string, string] => [pills.university, code]),
     ...plan.faculties.map((code): [string, string] => [pills.faculty, code]),
     ...plan.requiredSkills.map((skill): [string, string] => [pills.skill, skill]),
   ];

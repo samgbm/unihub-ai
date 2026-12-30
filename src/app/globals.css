@@ -44,6 +44,7 @@
   --color-online: var(--online);
   --color-offline: var(--offline);
   --color-accent: var(--accent);
+  --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
@@ -56,6 +57,23 @@
 
 @utility text-faculty {
   color: oklch(var(--ink-l) 0.1 var(--hue));
+}
+
+/* One look for every form control. */
+@utility field {
+  @apply w-full rounded-xl border border-line bg-fill/60 px-3.5 text-base outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted focus:border-accent focus:ring-4 focus:ring-accent/15 aria-invalid:border-offline sm:text-sm;
+}
+
+@utility btn {
+  @apply inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold whitespace-nowrap transition-[background-color,scale,opacity] duration-150 ease-snap active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40;
+}
+
+@utility btn-primary {
+  @apply bg-foreground text-background hover:bg-foreground/85;
+}
+
+@utility btn-quiet {
+  @apply border border-line hover:bg-fill;
 }
 
 @layer base {

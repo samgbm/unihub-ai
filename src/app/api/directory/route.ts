@@ -42,11 +42,12 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const { faculty, status, mentor, q } = params.data;
+    const { faculty, university, status, mentor, q } = params.data;
     const supabase = await createClient();
 
     let query = supabase.from("v_directory_masked").select(DIRECTORY_COLUMNS);
     if (faculty) query = query.in("faculty_code", faculty);
+    if (university) query = query.eq("university_code", university);
     if (status) query = query.eq("academic_status", status);
     if (mentor !== undefined) query = query.eq("open_to_mentor", mentor);
     for (const term of toSearchTerms(q)) query = query.ilike("search_text", `%${term}%`);
@@ -65,7 +66,7 @@ export async function GET(request: NextRequest) {
       durationMs: elapsed(),
       status: 200,
       count: records.length,
-      filters: { faculty, status, mentor, hasSearch: Boolean(q) },
+      filters: { faculty, university, status, mentor, hasSearch: Boolean(q) },
     });
     return respond(200, records);
   } catch (error) {

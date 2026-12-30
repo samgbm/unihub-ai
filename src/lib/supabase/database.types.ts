@@ -13,10 +13,17 @@ type Table<Row, Optional extends keyof Row = never> = {
 export type Database = {
   public: {
     Tables: {
+      university: Table<{
+        university_id: number;
+        code: string;
+        name: string;
+        email_domain: string;
+      }>;
       faculty: Table<{
         faculty_id: number;
+        university_id: number;
         code: string;
-        letter_code: string;
+        letter_code: string | null;
         name: string;
       }>;
       relationship_type: Table<{
@@ -38,9 +45,11 @@ export type Database = {
           email: string;
           phone_number: string | null;
           avatar_url: string | null;
+          user_id: string | null;
+          is_public: boolean;
           created_at: string;
         },
-        "person_id" | "phone_number" | "avatar_url" | "created_at"
+        "person_id" | "phone_number" | "avatar_url" | "user_id" | "is_public" | "created_at"
       >;
       student_profile: Table<
         {
@@ -74,11 +83,11 @@ export type Database = {
           media_id: string;
           person_id: string;
           media_type: string;
-          url: string;
+          title: string;
           is_private: boolean;
           created_at: string;
         },
-        "media_id" | "is_private" | "created_at"
+        "media_id" | "title" | "is_private" | "created_at"
       >;
       unmask_requests: Table<
         {
@@ -86,10 +95,18 @@ export type Database = {
           requester_id: string;
           target_person_id: string;
           status: string;
+          rel_type_id: number;
+          message: string;
           created_at: string;
+          decided_at: string | null;
         },
-        "request_id" | "status" | "created_at"
+        "request_id" | "status" | "message" | "created_at" | "decided_at"
       >;
+      credit_usage: Table<{
+        person_id: string;
+        used_on: string;
+        used: number;
+      }>;
     };
     Views: {
       // Postgres reports every view column as nullable.
@@ -114,11 +131,44 @@ export type Database = {
           relationships: Json | null;
           social_links: Json | null;
           locked_media: string[] | null;
+          university_code: string | null;
         };
         Relationships: [];
       };
     };
-    Functions: Record<never, never>;
+    Functions: {
+      my_account: { Args: never; Returns: Json };
+      my_connections: { Args: never; Returns: Json };
+      save_profile: {
+        Args: {
+          p_first_name: string;
+          p_last_name: string;
+          p_phone: string;
+          p_is_public: boolean;
+          p_faculty_code: string;
+          p_academic_status: string;
+          p_enrollment_year: number;
+          p_bio: string;
+          p_skills: string[];
+          p_open_to_mentor: boolean;
+          p_links: Json;
+        };
+        Returns: undefined;
+      };
+      request_unmask: {
+        Args: { p_target: string; p_purpose: string; p_message: string };
+        Returns: Json;
+      };
+      respond_unmask: { Args: { p_request: string; p_approve: boolean }; Returns: Json };
+      withdraw_unmask: { Args: { p_request: string }; Returns: undefined };
+      unmasked_contact: { Args: { p_person: string }; Returns: Json };
+      add_media: {
+        Args: { p_media_id: string; p_type: string; p_title: string };
+        Returns: string[];
+      };
+      remove_media: { Args: { p_media_id: string }; Returns: undefined };
+      delete_account: { Args: never; Returns: undefined };
+    };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;
   };

@@ -1,0 +1,7 @@
+<!-- Paste into Supabase > Authentication > Emails > Magic link AND Confirm signup.
+     Supabase only allows custom templates once your own email provider is connected. -->
+<h2>Ingresa a UniHub</h2>
+<p>Presiona el enlace para ingresar con tu correo de estudiante. Vence en una hora y solo sirve una vez.</p>
+<p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}">Ingresar a UniHub</a></p>
+<p>Sign in to UniHub with the link above. It works once and expires in an hour.</p>
+<p>Si no lo pediste, ignora este correo. If you didn't ask for this, ignore this email.</p>

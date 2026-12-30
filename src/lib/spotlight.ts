@@ -1,5 +1,8 @@
 import type { DirectoryRecord } from "./directory";
 
+// With fewer people than this, "top mentor" and the counts would not mean much.
+const MIN_PEOPLE = 6;
+
 const crossFacultyPeers = (person: DirectoryRecord) =>
   person.relationships.filter((peer) => peer.faculty_code !== person.faculty_code);
 
@@ -7,14 +10,14 @@ const crossFacultyPeers = (person: DirectoryRecord) =>
 const rank = (people: DirectoryRecord[], score: (person: DirectoryRecord) => number) =>
   people.toSorted((a, b) => score(b) - score(a));
 
-/** Picks the people and counts shown in the bento grid. Null when there are no mentors. */
+/** Picks the people and counts shown in the bento grid. Null when there is too little to show. */
 export function buildSpotlight(everyone: DirectoryRecord[]) {
   const mentors = rank(
     everyone.filter((person) => person.open_to_mentor),
     (person) => person.relationships.length,
   );
   const [topMentor, ...otherMentors] = mentors;
-  if (!topMentor) return null;
+  if (!topMentor || everyone.length < MIN_PEOPLE) return null;
 
   const [connector] = rank(
     everyone.filter((person) => person !== topMentor),
@@ -30,9 +33,7 @@ export function buildSpotlight(everyone: DirectoryRecord[]) {
     crossFacultyCount:
       everyone.reduce((total, person) => total + crossFacultyPeers(person).length, 0) / 2,
     pair: connector && connectorPeer ? { person: connector, peer: connectorPeer } : null,
-    portfolios: everyone.filter(
-      (person) => person.is_featured && person.locked_media.includes("PORTFOLIO"),
-    ),
+    portfolios: everyone.filter((person) => person.locked_media.includes("PORTFOLIO")),
   };
 }
 

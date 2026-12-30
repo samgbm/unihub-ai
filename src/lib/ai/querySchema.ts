@@ -1,7 +1,8 @@
 import { z } from "zod";
 import type { DirectoryRecord } from "@/lib/directory";
-import { FACULTY_CODES } from "@/lib/faculties";
+import { FACULTY_CODES, UNIVERSITY_CODES } from "@/lib/faculties";
 
+const universities = z.array(z.enum(UNIVERSITY_CODES)).max(UNIVERSITY_CODES.length);
 const faculties = z.array(z.enum(FACULTY_CODES)).max(FACULTY_CODES.length);
 const academicStatus = z.enum(["ACTIVE", "ALUMNI"]);
 const requiredSkills = z.array(z.string().trim().min(1).max(40)).max(8);
@@ -10,6 +11,7 @@ const intentSummary = z.string().trim().min(1).max(300);
 
 /** Everything a question can turn into. The database only ever sees these typed values. */
 export const directoryQueryPlanSchema = z.strictObject({
+  universities,
   faculties,
   academicStatus: academicStatus.optional(),
   openToMentor: z.boolean().optional(),
@@ -24,6 +26,7 @@ export type DirectoryQueryPlan = z.infer<typeof directoryQueryPlanSchema>;
  * tends to skip a filter the question did ask for.
  */
 export const planOutputSchema = z.strictObject({
+  universities,
   faculties,
   academicStatus: academicStatus.nullable(),
   openToMentor: z.boolean().nullable(),
@@ -49,5 +52,7 @@ export type AskAnswer = {
   plan: DirectoryQueryPlan;
   results: DirectoryMatch[];
   latencyMs: number;
+  /** Time spent turning the question into a plan, out of `latencyMs`. */
+  planMs: number;
   model: string;
 };

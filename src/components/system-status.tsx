@@ -60,7 +60,7 @@ export function SystemStatus() {
   return (
     <p
       role="status"
-      className="flex shrink-0 items-center gap-2 text-xs font-medium text-muted"
+      className="flex shrink-0 items-center max-sm:sr-only gap-2 text-xs font-medium text-muted"
     >
       <span aria-hidden className={`size-2 rounded-full ${dotColor[status]}`} />
       <span className="max-lg:sr-only">

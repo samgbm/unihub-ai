@@ -31,8 +31,10 @@ Non-Negotiable Architecture & Security Guardrails
 
     Clean Modularity: Keep React components modular under src/components/ (<150 lines per file), validate all env vars with Zod, and include graceful fallbacks so live demos never crash.
 
-    Database Access: All database access goes through src/lib/supabase/server.ts. NEVER query raw PII columns directly for unauthenticated/public routes—always query v_directory_masked. All seeded data MUST be 100% synthetic fictional personas; never include real names, real national IDs, or scraped photos. 
+    Database Access: All database access goes through src/lib/supabase/server.ts. NEVER query raw PII columns directly for unauthenticated/public routes—always query v_directory_masked. Never seed or scrape people: real profiles, photos and portfolios are added only by their owners after signing in. Test fixtures MUST be fictional personas; never include real names, real national IDs, or scraped photos. 
 
  UI Polish: Prioritize Apple/iOS visual polish: crisp 1px borders, generous whitespace, subtle glassmorphic surfaces (backdrop-blur-md), smooth CSS transitions (200ms), and zero layout shift. Sync all sidebar filters to URL search parameters using nuqs. Keep each UI component under 150 lines.
 
  LLM Query Planning: NEVER allow an LLM to generate raw SQL strings. Use Claude Haiku (claude-haiku-5-5; claude-3-5-haiku-latest was retired in February 2026) with strict Zod structured output to compile natural language into a typed DirectoryQueryPlan JSON object. Always include a deterministic fallback parser if the Anthropic API key is missing or rate-limited so the demo never crashes.
+
+ Auth & Proof: Never collect or store university passwords—use Supabase Magic Link OTP exclusively. The Raw JSON Payload Inspector must display the actual fetch() response body from /api/directory and /api/unmask so judges can verify server-side data redaction in real time.

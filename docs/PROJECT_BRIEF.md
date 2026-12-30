@@ -13,7 +13,7 @@ Core Architecture
 
     Database (3NF Supabase): faculty, person, student_profile, relationship_type, person_relationship, social_platform, person_social_link, person_media, unmask_requests, plus v_directory_masked 
 
-    AI Engine: Claude Haiku (claude-3-5-haiku-latest) → Zod DirectoryQueryPlan → Parameterized Supabase query + 1-sentence match rationales 
+    AI Engine: Claude Haiku (claude-haiku-5-5) → Zod DirectoryQueryPlan → Parameterized Supabase query + 1-sentence match rationales 
 
 5-Increment Delivery Plan 
 

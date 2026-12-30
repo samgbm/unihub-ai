@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useAsk } from "@/hooks/use-ask";
 import { useDirectory } from "@/hooks/use-directory";
 import { useFilters } from "@/hooks/use-filters";
+import { useAccount } from "./AccountProvider";
 import { AskUniHubBar } from "./AskUniHubBar";
 import { BentoSpotlight } from "./BentoSpotlight";
 import { FilterSidebar } from "./FilterSidebar";
@@ -12,15 +13,16 @@ import { Hero } from "./hero";
 import { useLocale } from "./locale-provider";
 import { ProfileDrawer } from "./ProfileDrawer";
 import { StudentCardGrid } from "./StudentCardGrid";
+import { VisitorNotice } from "./VisitorNotice";
 
 export function Directory() {
   const { t } = useLocale();
   const filters = useFilters();
-  const directory = useDirectory(filters);
+  const { version, profile, openProfile, closeProfile } = useAccount();
+  const directory = useDirectory(filters, version);
   // Each question starts from a clean sidebar. Filters set afterwards narrow its results.
   const ask = useAsk(filters.reset);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [profile, setProfile] = useState<{ id: string; open: boolean }>();
 
   const { everyone } = directory;
   const asking = ask.status !== "idle";
@@ -29,7 +31,8 @@ export function Directory() {
   const person = [...(everyone ?? []), ...(students ?? [])].find(
     (candidate) => candidate.person_id === profile?.id,
   );
-  const openProfile = (id: string) => setProfile({ id, open: true });
+  // Nobody is listed at all, which is different from filters that match nobody.
+  const empty = everyone?.length === 0;
 
   return (
     <div className="flex">
@@ -70,24 +73,27 @@ export function Directory() {
             </button>
           </div>
 
-          <StudentCardGrid
-            students={students}
-            failed={failed}
-            matched={asking}
-            onSelect={openProfile}
-            onReset={() => {
-              ask.clear();
-              filters.reset();
-            }}
-            onRetry={asking ? ask.retry : directory.retry}
-          />
+          {!failed && everyone && <VisitorNotice empty={empty} />}
+          {!empty && (
+            <StudentCardGrid
+              students={students}
+              failed={failed}
+              matched={asking}
+              onSelect={openProfile}
+              onReset={() => {
+                ask.clear();
+                filters.reset();
+              }}
+              onRetry={asking ? ask.retry : directory.retry}
+            />
+          )}
         </div>
       </main>
 
       <ProfileDrawer
         person={person}
         open={Boolean(profile?.open && person)}
-        onClose={() => setProfile((current) => current && { ...current, open: false })}
+        onClose={closeProfile}
         onSelect={openProfile}
       />
     </div>

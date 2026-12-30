@@ -1,9 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 // Also makes importing this module from a Client Component a build error.
 import { cookies } from "next/headers";
 import type { Database } from "./database.types";
-import { readPublicEnv, readServiceEnv } from "./env";
+import { readPublicEnv } from "./env";
 
 /**
  * Request-scoped client using the public key and the caller's session cookies.
@@ -30,15 +29,5 @@ export async function createClient() {
         },
       },
     },
-  );
-}
-
-/** Bypasses RLS and can read raw PII. For trusted scripts only, never public routes. */
-export function createServiceClient() {
-  const env = readServiceEnv();
-  return createSupabaseClient<Database>(
-    env.NEXT_PUBLIC_SUPABASE_URL,
-    env.SUPABASE_SERVICE_ROLE_KEY,
-    { auth: { persistSession: false, autoRefreshToken: false } },
   );
 }

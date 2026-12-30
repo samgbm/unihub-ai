@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { AccountProvider } from "@/components/AccountProvider";
 import { LocaleProvider } from "@/components/locale-provider";
 import { Navbar } from "@/components/navbar";
 
@@ -6,18 +7,23 @@ describe("Navbar", () => {
   it('renders "UniHub AI", reports live status and switches to Spanish', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ status: "ok" }),
+      status: 200,
+      json: async () => ({ status: "ok", account: null, connections: [] }),
     });
 
     render(
       <LocaleProvider initialLocale="en">
-        <Navbar />
+        <AccountProvider>
+          <Navbar />
+        </AccountProvider>
       </LocaleProvider>,
     );
 
     expect(screen.getByText("UniHub AI")).toBeInTheDocument();
     expect(await screen.findByText("System Status: Online")).toBeInTheDocument();
     expect(global.fetch).toHaveBeenCalledWith("/api/health", expect.anything());
+
+    expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Español" }));
 

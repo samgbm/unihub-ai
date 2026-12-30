@@ -53,20 +53,23 @@ export function BentoSpotlight({ everyone, onSelect }: BentoSpotlightProps) {
         <span className="mt-1 text-3xl font-semibold tracking-tight text-balance">
           {topMentor.first_name} {topMentor.last_name}
         </span>
-        <span className="mt-3 max-w-[30ch] text-base leading-snug text-pretty">{topMentor.bio}</span>
-        <span className="mt-auto max-w-[45%] text-sm">
-          <span className="block font-semibold">
-            {t.directory.connections(topMentor.relationships.length)}
+        {/* People write their own bios, up to 500 characters, so the tile shows the start. */}
+        <span className="mt-3 line-clamp-3 max-w-[46ch] text-base leading-snug">{topMentor.bio}</span>
+        <span className="mt-auto flex items-end justify-between gap-4 pt-4 text-sm">
+          <span className="min-w-0">
+            <span className="block font-semibold">
+              {t.directory.connections(topMentor.relationships.length)}
+            </span>
+            <span className="block text-pretty text-faculty">
+              {facultyName(topMentor.faculty_code, locale, topMentor.faculty_name)}
+            </span>
           </span>
-          <span className="block text-pretty text-faculty">
-            {facultyName(topMentor.faculty_code, locale, topMentor.faculty_name)}
-          </span>
+          <Avatar
+            person={topMentor}
+            size={128}
+            className="size-32 rounded-2xl bg-background/25 text-4xl"
+          />
         </span>
-        <Avatar
-          person={topMentor}
-          size={224}
-          className="absolute right-0 bottom-0 size-48 rounded-none bg-transparent text-6xl @4xl:size-56"
-        />
       </button>
 
       <MetricTile

@@ -1,10 +1,11 @@
 "use client";
 
-import { GraduationCap, HeartHandshake, RotateCcw, School } from "lucide-react";
+import { Building2, GraduationCap, HeartHandshake, RotateCcw, School } from "lucide-react";
 import { STATUS_FILTERS, type Filters } from "@/hooks/use-filters";
 import { cn } from "@/lib/cn";
-import { FACULTY_CODES, facultyNames } from "@/lib/faculties";
+import { facultiesOf, facultyNames, UNIVERSITIES, UNIVERSITY_CODES } from "@/lib/faculties";
 import { FilterSection, RailIcon, railLabel } from "./FilterSection";
+import { SegmentedFilter } from "./SegmentedFilter";
 import { useLocale } from "./locale-provider";
 
 type FilterPanelProps = { filters: Filters; expanded?: boolean; onExpand?: () => void };
@@ -21,12 +22,31 @@ export function FilterPanel({ filters, expanded = true, onExpand = () => {} }: F
     // Fixed at the expanded width: the rail clips it, so nothing reflows mid-transition.
     <div className="w-[235px] space-y-1">
       <FilterSection
+        icon={Building2}
+        label={t.filters.university}
+        active={filters.university !== null}
+        {...section}
+      >
+        <SegmentedFilter
+          value={filters.university}
+          options={[
+            { value: null, label: t.filters.any },
+            ...UNIVERSITY_CODES.map((code) => ({ value: code, label: code, title: UNIVERSITIES[code].name })),
+          ]}
+          onChange={filters.setUniversity}
+        />
+      </FilterSection>
+
+      <FilterSection
         icon={School}
         label={t.filters.faculty}
         active={filters.faculty.length > 0}
         {...section}
       >
-        {FACULTY_CODES.map((code) => (
+        {!filters.university && (
+          <p className="py-1 pr-3 pl-11 text-xs text-pretty text-muted">{t.filters.facultyHint}</p>
+        )}
+        {(filters.university ? facultiesOf(filters.university) : []).map((code) => (
           <label
             key={code}
             title={facultyNames[code][locale]}
@@ -52,19 +72,14 @@ export function FilterPanel({ filters, expanded = true, onExpand = () => {} }: F
         active={filters.status !== null}
         {...section}
       >
-        <div className="my-1 ml-2 flex rounded-full bg-fill p-0.5">
-          {([null, ...STATUS_FILTERS] as const).map((status) => (
-            <button
-              key={status ?? "any"}
-              type="button"
-              aria-pressed={filters.status === status}
-              onClick={() => filters.setStatus(status)}
-              className="h-8 flex-1 rounded-full text-xs font-medium text-muted -outline-offset-2 transition-colors duration-200 hover:text-foreground aria-pressed:bg-raised aria-pressed:text-foreground aria-pressed:shadow-sm"
-            >
-              {t.filters[status ?? "any"]}
-            </button>
-          ))}
-        </div>
+        <SegmentedFilter
+          value={filters.status}
+          options={[null, ...STATUS_FILTERS].map((status) => ({
+            value: status,
+            label: t.filters[status ?? "any"],
+          }))}
+          onChange={filters.setStatus}
+        />
       </FilterSection>
 
       <button

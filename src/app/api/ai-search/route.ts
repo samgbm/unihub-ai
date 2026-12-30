@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
       count: results.length,
       ...usage,
     });
-    return respond(200, { plan, results, model });
+    return respond(200, { plan, results, model, planMs: usage.planMs });
   } catch (error) {
     const status = error instanceof SupabaseConfigError ? 503 : 502;
     logger.error("AI search failed", { route: ROUTE, durationMs: elapsed(), status, error });

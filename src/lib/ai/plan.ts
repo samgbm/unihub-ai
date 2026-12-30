@@ -6,6 +6,7 @@ export const FALLBACK_MODEL = "keyword-fallback";
 
 /** False when nothing in the question maps to a filter, so there is nothing to look up. */
 export const hasFilters = (plan: DirectoryQueryPlan) =>
+  plan.universities.length > 0 ||
   plan.faculties.length > 0 ||
   plan.requiredSkills.length > 0 ||
   plan.academicStatus !== undefined ||

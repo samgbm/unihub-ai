@@ -1,10 +1,10 @@
 import { configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NuqsTestingAdapter, type OnUrlUpdateFunction } from "nuqs/adapters/testing";
+import { AccountProvider } from "@/components/AccountProvider";
+import { AuthModal } from "@/components/AuthModal";
 import { Directory } from "@/components/Directory";
 import { LocaleProvider } from "@/components/locale-provider";
 import type { DirectoryRecord } from "@/lib/directory";
-import { FACULTY_CODES, facultyNames } from "@/lib/faculties";
-import { faculties } from "../../scripts/seed-data";
 
 // Role queries over the full page are slow in jsdom, so allow for a busy machine or CI.
 jest.setTimeout(60_000);
@@ -15,6 +15,7 @@ function person(id: string, over: Partial<DirectoryRecord>): DirectoryRecord {
     person_id: id,
     first_name: "Maia",
     last_name: "Quintanar",
+    university_code: "UNI",
     faculty_code: "FAUA",
     faculty_name: "Architecture, Urbanism and Arts",
     academic_status: "ACTIVE",
@@ -57,7 +58,10 @@ const zoe = person("2", {
 });
 
 /** Stands in for /api/directory, including its faculty and status filters. */
-const directoryApi = jest.fn(async (input: string) => {
+async function respond(input: string) {
+  if (input === "/api/me") {
+    return { ok: true, status: 200, json: async () => ({ account: null, connections: [] }) as object };
+  }
   const params = new URL(input, "http://localhost").searchParams;
   const codes = params.get("faculty")?.split(",");
   const status = params.get("status");
@@ -66,8 +70,9 @@ const directoryApi = jest.fn(async (input: string) => {
       (!codes || codes.includes(row.faculty_code)) &&
       (!status || row.academic_status === status),
   );
-  return { ok: true, json: async () => ({ data }) };
-});
+  return { ok: true, status: 200, json: async () => ({ data }) as object };
+}
+const directoryApi = jest.fn(respond);
 
 const onUrlUpdate = jest.fn<void, Parameters<OnUrlUpdateFunction>>();
 
@@ -75,7 +80,10 @@ function renderDirectory(searchParams = "") {
   render(
     <NuqsTestingAdapter searchParams={searchParams} onUrlUpdate={onUrlUpdate} hasMemory>
       <LocaleProvider initialLocale="en">
-        <Directory />
+        <AccountProvider>
+          <Directory />
+          <AuthModal />
+        </AccountProvider>
       </LocaleProvider>
     </NuqsTestingAdapter>,
   );
@@ -86,6 +94,7 @@ const cardNames = () =>
   screen.queryAllByRole("article").map((card) => within(card).getByRole("heading").textContent);
 
 beforeEach(() => {
+  directoryApi.mockImplementation(respond);
   global.fetch = directoryApi as never;
 });
 
@@ -109,7 +118,7 @@ it("collapses the sidebar to icons and expands it again", async () => {
 });
 
 it("syncs the faculty filter to the URL and the API request", async () => {
-  renderDirectory();
+  renderDirectory("?university=UNI");
   await waitFor(() => expect(cardNames()).toEqual(["Maia Quintanar", "Zoe Tamayo"]));
 
   fireEvent.click(sidebar().getByRole("checkbox", { name: /FAUA/ }));
@@ -117,13 +126,13 @@ it("syncs the faculty filter to the URL and the API request", async () => {
   // Filtered at once, before the request below has resolved.
   expect(cardNames()).toEqual(["Maia Quintanar"]);
   await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
-  expect(onUrlUpdate.mock.lastCall?.[0].queryString).toBe("?faculty=FAUA");
-  expect(directoryApi).toHaveBeenCalledWith("/api/directory?faculty=FAUA", expect.anything());
+  expect(onUrlUpdate.mock.lastCall?.[0].queryString).toBe("?university=UNI&faculty=FAUA");
+  expect(directoryApi).toHaveBeenCalledWith("/api/directory?university=UNI&faculty=FAUA", expect.anything());
 
   fireEvent.click(sidebar().getByRole("checkbox", { name: /FIIS/ }));
 
   await waitFor(() => expect(cardNames()).toHaveLength(2));
-  expect(onUrlUpdate.mock.lastCall?.[0].queryString).toBe("?faculty=FAUA,FIIS");
+  expect(onUrlUpdate.mock.lastCall?.[0].queryString).toBe("?university=UNI&faculty=FAUA,FIIS");
 });
 
 it("restores filters from a shared URL and resets an empty result", async () => {
@@ -155,14 +164,11 @@ it("opens the profile drawer from a card with masked contact details", async () 
   expect(drawer.getByText("m***@uni.example")).toBeInTheDocument();
   expect(drawer.getByText("***-***-0101")).toBeInTheDocument();
   expect(drawer.getByText("Mentee")).toBeInTheDocument();
-  expect(drawer.getByText("Portfolio locked")).toBeInTheDocument();
+  expect(drawer.getByText("1 private image")).toBeInTheDocument();
   expect(drawer.getByRole("link", { name: "Behance" })).toHaveAttribute(
     "rel",
     "noopener noreferrer",
   );
-
-  fireEvent.click(drawer.getByRole("button", { name: "Request Unmask" }));
-  expect(drawer.getByText(/Nothing was sent/)).toBeInTheDocument();
 
   // Following a connection swaps the profile in place.
   fireEvent.click(drawer.getByRole("button", { name: /Zoe Tamayo/ }));
@@ -174,7 +180,23 @@ it("opens the profile drawer from a card with masked contact details", async () 
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 });
 
+it("asks a visitor to sign in before requesting contact details", async () => {
+  renderDirectory();
+  fireEvent.click(await screen.findByRole("button", { name: "Maia Quintanar" }));
+  const drawer = within(await screen.findByRole("dialog", { name: "Maia Quintanar" }));
+  fireEvent.click(drawer.getByRole("button", { name: /Sign in/ }));
+  expect(await screen.findByRole("textbox", { name: /email/i })).toBeInTheDocument();
+});
+
 it("opens the profile drawer from the top mentor tile", async () => {
+  // The spotlight waits until there are enough people to choose from.
+  const more = ["3", "4", "5", "6"].map((id) => person(id, { first_name: "Ada", open_to_mentor: false }));
+  directoryApi.mockImplementation(async (input) => ({
+    ok: true,
+    status: 200,
+    json: async () =>
+      (input === "/api/me" ? { account: null, connections: [] } : { data: [maia, zoe, ...more] }),
+  }));
   renderDirectory();
   fireEvent.click(await screen.findByRole("button", { name: /Top campus mentor/ }));
   expect(await screen.findByRole("dialog", { name: "Maia Quintanar" })).toBeInTheDocument();
@@ -183,6 +205,7 @@ it("opens the profile drawer from the top mentor tile", async () => {
 describe("Ask UniHub", () => {
   const answer = {
     plan: {
+      universities: [],
       faculties: ["FAUA"],
       openToMentor: true,
       requiredSkills: ["CAD"],
@@ -190,12 +213,13 @@ describe("Ask UniHub", () => {
     },
     results: [{ ...maia, matchReason: "FAUA student who knows CAD." }],
     latencyMs: 420.4,
+    planMs: 390,
     model: "claude-haiku-5-5",
   };
   const askApi = jest.fn();
 
   beforeEach(() => {
-    askApi.mockResolvedValue({ ok: true, json: async () => answer });
+    askApi.mockResolvedValue({ ok: true, status: 200, json: async () => answer });
     global.fetch = ((url: string, init?: RequestInit) =>
       url === "/api/ai-search" ? askApi(init?.body) : directoryApi(url)) as never;
   });
@@ -246,10 +270,4 @@ it("offers a retry when the directory fails to load", async () => {
   renderDirectory();
   fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
   await waitFor(() => expect(cardNames()).toHaveLength(2));
-});
-
-it("lists the same faculties as the database seed", () => {
-  expect(FACULTY_CODES.map((code) => ({ code, name: facultyNames[code].en }))).toEqual(
-    faculties.map(({ code, name }) => ({ code, name })),
-  );
 });

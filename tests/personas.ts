@@ -1,6 +1,6 @@
-// 100% synthetic. Every persona is invented, emails use the reserved .example TLD,
-// phone numbers sit in the 555-01xx range set aside for fiction, and avatars are
-// generated illustrations. Ids are fixed so that re-seeding updates rows in place.
+// Test data only; nothing loads it into a real database. Every persona is invented, emails
+// use the reserved .example TLD, and phone numbers sit in the 555-01xx range set aside for
+// fiction. Lookup rows mirror supabase/migrations/003_accounts_consent_media.sql.
 
 export const faculties = [
   { faculty_id: 1, code: "FAUA", letter_code: "A", name: "Architecture, Urbanism and Arts" },
@@ -104,6 +104,7 @@ export const people = personas.map((persona, index) => ({
   last_name: persona.last,
   email: `${slug(persona, ".")}@uni.example`,
   phone_number: `+1-202-555-${String(101 + index).padStart(4, "0")}`,
+  is_public: true,
   avatar_url: `https://api.dicebear.com/9.x/notionists/svg?seed=unihub-${index + 1}`,
 }));
 
@@ -127,12 +128,12 @@ export const socialLinks = personas.flatMap((persona, index) =>
   })),
 );
 
-// One private portfolio piece each: a generated illustration, like the avatars.
+// One private portfolio piece each.
 export const media = personas.map((_, index) => ({
   media_id: `00000000-0000-4000-9000-${String(index + 1).padStart(12, "0")}`,
   person_id: personId(index + 1),
   media_type: "PORTFOLIO",
-  url: `https://api.dicebear.com/9.x/shapes/svg?seed=unihub-portfolio-${index + 1}`,
+  title: "Studio work",
   is_private: true,
 }));
 

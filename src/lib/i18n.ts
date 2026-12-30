@@ -1,9 +1,12 @@
+import { accountEn, accountEs } from "./i18n-account";
+
 export const locales = ["en", "es"] as const;
 export type Locale = (typeof locales)[number];
 
 export const LOCALE_COOKIE = "locale";
 
 const en = {
+  account: accountEn,
   metaDescription:
     "Find classmates, mentors and collaborators across your university, with contact details kept private until you both agree to share them.",
   ask: {
@@ -18,6 +21,7 @@ const en = {
     working: "Reading your question",
     clear: "Clear search",
     pills: {
+      university: "University",
       faculty: "Faculty",
       status: "Status",
       mentor: "Mentor",
@@ -28,7 +32,7 @@ const en = {
     no: "No",
     keywords: "Keyword match",
     keywordSummary: "Matched on keywords, because the AI search was not available.",
-    noFilters: "Nothing to filter on yet. Mention a faculty, a skill, mentoring or alumni.",
+    noFilters: "Nothing to filter on yet. Mention a university, a faculty, a skill, mentoring or alumni.",
     reason: {
       subject: {
         ACTIVE: (faculty: string) => `${faculty} student`,
@@ -57,14 +61,16 @@ const en = {
   },
   hero: {
     title: "Find your people on campus.",
-    body: "Students, mentors and alumni from all 11 faculties. Contact details stay hidden until you both agree to share them.",
+    body: "Students, mentors and alumni at UNI, UPC and San Marcos. Contact details stay hidden until you both agree to share them.",
   },
   close: "Close",
   filters: {
     title: "Filters",
     expand: "Expand filters",
     collapse: "Collapse filters",
+    university: "University",
     faculty: "Faculty",
+    facultyHint: "Choose a university to filter by faculty.",
     status: "Academic status",
     any: "All",
     ACTIVE: "Active",
@@ -80,7 +86,7 @@ const en = {
     mentorsHint: (name: string) => `Meet ${name}`,
     matches: "Cross-faculty matches",
     matchesHint: (a: string, b: string) => `${a} and ${b}`,
-    portfolios: "Featured portfolios",
+    portfolios: "Portfolios to explore",
     portfoliosHint: (name: string) => `Start with ${name}`,
   },
   directory: {
@@ -103,7 +109,7 @@ const en = {
     ALUMNI: "Alumni",
   },
   profile: {
-    verified: "Verified by the university",
+    verified: "Student email verified",
     since: (year: number) => `Enrolled in ${year}`,
     skills: "Skills",
     contact: "Contact",
@@ -116,17 +122,16 @@ const en = {
       CLUB_PEER: "Club peer",
     },
     links: "Public links",
-    media: "Private media",
-    locked: { PORTFOLIO: "Portfolio locked", PHOTO: "Photo locked" },
+    portfolio: "Portfolio",
+    locked: (count: number) => (count === 1 ? "1 private image" : `${count} private images`),
     lockedBody: "Opens once you both agree to share.",
-    unmask: "Request Unmask",
-    unmaskSoon: "Requests open when university sign-in launches. Nothing was sent.",
   },
 };
 
 export type Dictionary = typeof en;
 
 const es: Dictionary = {
+  account: accountEs,
   metaDescription:
     "Encuentra compañeros, mentores y colaboradores en tu universidad. Los datos de contacto son privados hasta que ambos acepten compartirlos.",
   ask: {
@@ -141,6 +146,7 @@ const es: Dictionary = {
     working: "Leyendo tu pregunta",
     clear: "Borrar búsqueda",
     pills: {
+      university: "Universidad",
       faculty: "Facultad",
       status: "Situación",
       mentor: "Mentor",
@@ -153,7 +159,7 @@ const es: Dictionary = {
     keywordSummary:
       "Resultados por palabras clave, porque la búsqueda con IA no estaba disponible.",
     noFilters:
-      "Aún no hay nada que filtrar. Menciona una facultad, una habilidad, mentoría o egresados.",
+      "Aún no hay nada que filtrar. Menciona una universidad, una facultad, una habilidad, mentoría o egresados.",
     reason: {
       subject: {
         ACTIVE: (faculty) => `Estudiante de ${faculty}`,
@@ -182,14 +188,16 @@ const es: Dictionary = {
   },
   hero: {
     title: "Encuentra a tu gente en el campus.",
-    body: "Estudiantes, mentores y egresados de las 11 facultades. Los datos de contacto permanecen ocultos hasta que ambos acepten compartirlos.",
+    body: "Estudiantes, mentores y egresados de la UNI, UPC y San Marcos. Los datos de contacto permanecen ocultos hasta que ambos acepten compartirlos.",
   },
   close: "Cerrar",
   filters: {
     title: "Filtros",
     expand: "Expandir filtros",
     collapse: "Contraer filtros",
+    university: "Universidad",
     faculty: "Facultad",
+    facultyHint: "Elige una universidad para filtrar por facultad.",
     status: "Situación académica",
     any: "Todos",
     ACTIVE: "Activos",
@@ -205,7 +213,7 @@ const es: Dictionary = {
     mentorsHint: (name) => `Conoce a ${name}`,
     matches: "Conexiones entre facultades",
     matchesHint: (a, b) => `${a} y ${b}`,
-    portfolios: "Portafolios destacados",
+    portfolios: "Portafolios por descubrir",
     portfoliosHint: (name) => `Empieza por ${name}`,
   },
   directory: {
@@ -228,7 +236,7 @@ const es: Dictionary = {
     ALUMNI: "Egresado",
   },
   profile: {
-    verified: "Verificado por la universidad",
+    verified: "Correo de estudiante verificado",
     since: (year) => `Ingresó en ${year}`,
     skills: "Habilidades",
     contact: "Contacto",
@@ -241,12 +249,9 @@ const es: Dictionary = {
       CLUB_PEER: "Compañero de club",
     },
     links: "Enlaces públicos",
-    media: "Contenido privado",
-    locked: { PORTFOLIO: "Portafolio bloqueado", PHOTO: "Foto bloqueada" },
+    portfolio: "Portafolio",
+    locked: (count) => (count === 1 ? "1 imagen privada" : `${count} imágenes privadas`),
     lockedBody: "Se abre cuando ambos acepten compartir.",
-    unmask: "Solicitar acceso",
-    unmaskSoon:
-      "Las solicitudes se abrirán con el inicio de sesión universitario. No se envió nada.",
   },
 };
 
