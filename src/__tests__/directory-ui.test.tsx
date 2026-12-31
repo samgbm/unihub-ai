@@ -165,7 +165,7 @@ it("opens the profile drawer from a card with masked contact details", async () 
   expect(drawer.getByText("m***@uni.example")).toBeInTheDocument();
   expect(drawer.getByText("***-***-0101")).toBeInTheDocument();
   expect(drawer.getByText("Mentee")).toBeInTheDocument();
-  expect(drawer.getByText("1 private image")).toBeInTheDocument();
+  expect(drawer.getByText("1 private post")).toBeInTheDocument();
   expect(drawer.getByRole("link", { name: "Behance" })).toHaveAttribute(
     "rel",
     "noopener noreferrer",

@@ -337,7 +337,36 @@ describe("files", () => {
     user = beto.user;
     expect(await visible(work)).toBe(true);
     expect((await contactOf(ana.id)).body.unmasked.portfolio).toMatchObject([
-      { url: `/api/media/${ana.id}/${work}` },
+      { url: `/api/media/${ana.id}/${work}`, kind: "IMAGE" },
+    ]);
+  });
+
+  it("keeps clips behind consent and lets only their owner caption them", async () => {
+    const [ana, beto] = [await join("Ana", { is_public: true }), await join("Beto")];
+    const clip = crypto.randomUUID();
+    const caption = (title: string) => client.rpc("caption_media", { p_media_id: clip, p_title: title });
+    user = ana.user;
+    await run("insert into storage.objects (bucket_id, name, metadata) values ('media', $1, $2)", [
+      `${ana.id}/${clip}`, JSON.stringify({ mimetype: "video/mp4" }),
+    ]);
+    const add = (type: string) => client.rpc("add_media", { p_media_id: clip, p_type: type, p_title: "" });
+    expect((await add("PHOTO")).error?.message).toBe("INVALID_MEDIA");
+    expect((await add("PORTFOLIO")).error).toBeNull();
+    expect((await caption("Bridge test #concrete")).error).toBeNull();
+    expect((await caption("x".repeat(281))).error?.message).toBe("INVALID_MEDIA");
+
+    user = beto.user;
+    expect(await visible(clip)).toBe(false);
+    expect((await caption("Mine now")).error?.message).toBe("NOT_FOUND");
+    expect((await run("select private.portfolio($1)", [ana.id])).error?.code).toBe("42501");
+
+    const { body } = await ask(ana.id);
+    user = ana.user;
+    await answer(body.request_id, "APPROVE");
+    user = beto.user;
+    expect(await visible(clip)).toBe(true);
+    expect((await contactOf(ana.id)).body.unmasked.portfolio).toMatchObject([
+      { kind: "VIDEO", title: "Bridge test #concrete" },
     ]);
   });
 });

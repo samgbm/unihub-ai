@@ -29,7 +29,8 @@ export function Modal({ open, onClose, label, className, children }: ModalProps)
     <dialog
       ref={ref}
       aria-label={label}
-      onClose={onClose}
+      // React also passes on the close event of a dialog nested inside this one.
+      onClose={(event) => event.target === event.currentTarget && onClose()}
       onClick={(event) => event.target === event.currentTarget && onClose()}
       className={cn(
         "m-auto w-[calc(100%-2rem)] max-w-[420px] rounded-3xl border border-line bg-background text-foreground shadow-2xl shadow-black/20",

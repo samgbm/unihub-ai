@@ -23,9 +23,13 @@ async function getLocale() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
+  const title = "UniHub AI";
+  const description = dictionaries[await getLocale()].metaDescription;
   return {
-    title: "UniHub AI",
-    description: dictionaries[await getLocale()].metaDescription,
+    title,
+    description,
+    openGraph: { title, description, siteName: title, type: "website" },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 

@@ -30,7 +30,7 @@ const SUPABASE_STUBS = `
   );
   create table storage.objects (
     id uuid primary key default gen_random_uuid(),
-    bucket_id text references storage.buckets, name text, unique (bucket_id, name)
+    bucket_id text references storage.buckets, name text, metadata jsonb, unique (bucket_id, name)
   );
   alter table storage.objects enable row level security;
   grant all on storage.objects to anon, authenticated, service_role;
