@@ -85,11 +85,12 @@ export type Database = {
           person_id: string;
           media_type: string;
           title: string;
+          kind: string;
           url: string | null;
           is_private: boolean;
           created_at: string;
         },
-        "media_id" | "title" | "url" | "is_private" | "created_at"
+        "media_id" | "title" | "kind" | "url" | "is_private" | "created_at"
       >;
       unmask_requests: Table<
         {
@@ -169,6 +170,7 @@ export type Database = {
         Args: { p_media_id: string; p_type: string; p_title: string };
         Returns: string[];
       };
+      caption_media: { Args: { p_media_id: string; p_title: string }; Returns: undefined };
       remove_media: { Args: { p_media_id: string }; Returns: undefined };
       delete_account: { Args: never; Returns: undefined };
       can_sign_in: { Args: { p_email: string }; Returns: boolean };

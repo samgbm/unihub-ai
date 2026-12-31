@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ACADEMIC_STATUSES, LIMITS, PURPOSES, type ProfileInput } from "./account";
+import { ACADEMIC_STATUSES, CLIP_TYPES, LIMITS, MAX_CLIP_BYTES, PURPOSES, type ProfileInput } from "./account";
 
 const name = z.string().trim().min(1).max(60).regex(/^[^<>@\p{Cc}]+$/u);
 const handle = z.string().trim().regex(/^[A-Za-z0-9._%-]{0,100}$/);
@@ -37,3 +37,14 @@ export const mediaFormSchema = z.object({
   type: z.enum(["PHOTO", "PORTFOLIO"]),
   title: z.string().trim().max(LIMITS.title).default(""),
 });
+
+const caption = z.string().trim().max(LIMITS.title).regex(/^\P{Cc}*$/u);
+
+export const captionSchema = z.object({ id: z.uuid(), title: caption });
+
+export const clipStartSchema = z.object({
+  type: z.enum(CLIP_TYPES),
+  size: z.int().positive().max(MAX_CLIP_BYTES),
+});
+
+export const clipFinishSchema = z.object({ id: z.uuid(), title: caption.default("") });

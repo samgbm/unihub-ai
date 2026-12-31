@@ -1,18 +1,12 @@
-import { type Account, MAX_UPLOAD_BYTES } from "@/lib/account";
-import { mediaFormSchema } from "@/lib/account-schema";
-import { ApiError, apiRoute, parse, requireUser, unwrap } from "@/lib/api";
+import { MAX_UPLOAD_BYTES } from "@/lib/account";
+import { captionSchema, mediaFormSchema } from "@/lib/account-schema";
+import { ApiError, apiRoute, parse, readJson, requireUser, unwrap } from "@/lib/api";
+import { requirePerson } from "@/lib/require-person";
 import { sniffImage } from "@/lib/sniff-image";
 
 export const dynamic = "force-dynamic";
 
 const ROUTE = "/api/me/media";
-
-async function requirePerson() {
-  const supabase = await requireUser();
-  const account = unwrap(await supabase.rpc("my_account")) as Account | null;
-  if (!account?.person) throw new ApiError(403, "PROFILE_REQUIRED");
-  return { supabase, personId: account.person.person_id };
-}
 
 export const POST = apiRoute(ROUTE, async (request) => {
   const form = await request.formData().catch(() => new FormData());
@@ -43,6 +37,14 @@ export const POST = apiRoute(ROUTE, async (request) => {
   if (replaced.length > 0) await bucket.remove(replaced.map((id) => `${personId}/${id}`));
 
   return { status: 201, body: { media_id: mediaId }, log: { type, bytes: bytes.length } };
+});
+
+/** Rewrites the caption of one of the caller's own posts. */
+export const PATCH = apiRoute(ROUTE, async (request) => {
+  const { id, title } = parse(captionSchema, await readJson(request), "INVALID_MEDIA");
+  const supabase = await requireUser();
+  unwrap(await supabase.rpc("caption_media", { p_media_id: id, p_title: title }));
+  return { body: { saved: true } };
 });
 
 export const DELETE = apiRoute(ROUTE, async (request) => {

@@ -6,12 +6,13 @@ import { cn } from "@/lib/cn";
 type FilePickerProps = {
   onPick: (files: File[]) => void;
   multiple?: boolean;
+  accept?: string;
   disabled?: boolean;
   children: ReactNode;
 };
 
 /** A button-styled file input. The real input stays focusable, so the keyboard works. */
-export function FilePicker({ onPick, multiple, disabled, children }: FilePickerProps) {
+export function FilePicker({ onPick, multiple, accept = "image/*", disabled, children }: FilePickerProps) {
   return (
     <label
       className={cn(
@@ -22,7 +23,7 @@ export function FilePicker({ onPick, multiple, disabled, children }: FilePickerP
       {children}
       <input
         type="file"
-        accept="image/*"
+        accept={accept}
         multiple={multiple}
         disabled={disabled}
         onChange={(event) => {

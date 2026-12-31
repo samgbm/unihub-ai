@@ -40,7 +40,7 @@ export function ContactSection({ person }: { person: DirectoryRecord }) {
       </ProfileSection>
       {person.locked_media.length > 0 && (
         <ProfileSection title={t.profile.portfolio}>
-          {contact ? <PortfolioGallery items={contact.portfolio} /> : <LockedMedia person={person} />}
+          {contact ? <PortfolioGallery person={person} items={contact.portfolio} /> : <LockedMedia person={person} />}
         </ProfileSection>
       )}
     </>

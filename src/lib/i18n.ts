@@ -124,7 +124,7 @@ const en = {
     },
     links: "Public links",
     portfolio: "Portfolio",
-    locked: (count: number) => (count === 1 ? "1 private image" : `${count} private images`),
+    locked: (count: number) => (count === 1 ? "1 private post" : `${count} private posts`),
     lockedBody: "Opens once you both agree to share.",
   },
 };
@@ -252,7 +252,7 @@ const es: Dictionary = {
     },
     links: "Enlaces públicos",
     portfolio: "Portafolio",
-    locked: (count) => (count === 1 ? "1 imagen privada" : `${count} imágenes privadas`),
+    locked: (count) => (count === 1 ? "1 publicación privada" : `${count} publicaciones privadas`),
     lockedBody: "Se abre cuando ambos acepten compartir.",
   },
 };

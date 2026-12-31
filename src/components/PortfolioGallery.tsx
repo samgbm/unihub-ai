@@ -1,74 +1,67 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import type { PortfolioItem } from "@/lib/account";
+import { tagsIn } from "@/lib/caption";
 import { cn } from "@/lib/cn";
+import type { DirectoryRecord } from "@/lib/directory";
 import { useLocale } from "./locale-provider";
-import { Modal } from "./Modal";
+import { MediaTile } from "./MediaTile";
+import { MediaViewer } from "./MediaViewer";
 
-function Tile({ item, onOpen }: { item: PortfolioItem; onOpen: () => void }) {
-  const { request } = useLocale().t.account;
-  const [loaded, setLoaded] = useState(false);
+/** Someone's private photos and clips, once they have agreed to share them. */
+export function PortfolioGallery({ person, items }: { person: DirectoryRecord; items: PortfolioItem[] }) {
+  const { request, viewer } = useLocale().t.account;
+  const [tag, setTag] = useState<string | null>(null);
+  const [index, setIndex] = useState<number | null>(null);
 
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-label={request.openImage(item.title)}
-      className="relative aspect-[4/3] overflow-hidden rounded-xl border border-line bg-fill transition-[border-color] duration-200 hover:border-foreground/30 first:col-span-2 first:aspect-[16/10]"
-    >
-      <Image
-        src={item.url}
-        alt=""
-        fill
-        // Private files: the optimizer has no session, so it could not fetch them.
-        unoptimized
-        onLoad={() => setLoaded(true)}
-        className={cn(
-          "object-cover transition-[filter,scale,opacity] duration-500 ease-snap",
-          !loaded && "scale-105 opacity-0 blur-lg",
-        )}
-      />
-    </button>
-  );
-}
-
-/** Someone's private work, once they have agreed to share it. */
-export function PortfolioGallery({ items }: { items: PortfolioItem[] }) {
-  const { t } = useLocale();
-  // Kept while the dialog closes, so the image does not vanish before it.
-  const [shown, setShown] = useState<PortfolioItem>();
-  const [open, setOpen] = useState(false);
+  const tags = [...new Set(items.flatMap((item) => tagsIn(item.title)))];
+  // A tag can disappear when its owner edits a caption, so fall back to everything.
+  const active = tag !== null && tags.includes(tag) ? tag : null;
+  const shown = active ? items.filter((item) => tagsIn(item.title).includes(active)) : items;
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-2">
-        {items.map((item) => (
-          <Tile
+      {tags.length > 0 && (
+        <div role="group" aria-label={viewer.tags} className="mb-3 flex flex-wrap gap-1.5">
+          {[null, ...tags].map((option) => (
+            <button
+              key={option ?? ""}
+              type="button"
+              aria-pressed={option === active}
+              onClick={() => setTag(option)}
+              className={cn(
+                "h-8 max-w-full truncate rounded-full border px-3 text-xs font-medium transition-colors duration-200",
+                option === active
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-line hover:bg-fill",
+              )}
+            >
+              {option === null ? viewer.allTags : `#${option}`}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="grid grid-cols-3 gap-1 overflow-hidden rounded-xl">
+        {shown.map((item, position) => (
+          <button
             key={item.media_id}
-            item={item}
-            onOpen={() => {
-              setShown(item);
-              setOpen(true);
-            }}
-          />
+            type="button"
+            onClick={() => setIndex(position)}
+            aria-label={request.openImage(item.title)}
+            className="relative aspect-square overflow-hidden bg-fill transition-opacity duration-200 hover:opacity-85 focus-visible:-outline-offset-2 only:col-span-3 only:aspect-[4/3]"
+          >
+            <MediaTile item={item} />
+          </button>
         ))}
       </div>
-      <Modal
-        open={open}
-        onClose={() => setOpen(false)}
-        label={shown?.title || t.profile.portfolio}
-        className="w-fit max-w-[min(1100px,calc(100%-2rem))] overflow-hidden"
-      >
-        {shown && (
-          <figure>
-            {/* eslint-disable-next-line @next/next/no-img-element -- its size is unknown until it loads */}
-            <img src={shown.url} alt={shown.title} className="max-h-[80dvh] w-auto max-w-full" />
-            {shown.title && <figcaption className="px-5 py-3.5 text-sm font-medium">{shown.title}</figcaption>}
-          </figure>
-        )}
-      </Modal>
+      <MediaViewer
+        person={person}
+        items={shown}
+        index={index}
+        onIndex={setIndex}
+        onClose={() => setIndex(null)}
+      />
     </>
   );
 }

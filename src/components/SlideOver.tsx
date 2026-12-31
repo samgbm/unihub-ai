@@ -39,7 +39,8 @@ export function SlideOver({ open, onClose, side, label, className, children }: S
     <dialog
       ref={ref}
       aria-label={label}
-      onClose={onClose}
+      // React also passes on the close event of a dialog nested inside this one.
+      onClose={(event) => event.target === event.currentTarget && onClose()}
       // The panel fills the dialog, so a click on the dialog itself is on the backdrop.
       onClick={(event) => event.target === event.currentTarget && onClose()}
       className={cn(
